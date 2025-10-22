@@ -72,7 +72,7 @@ public class ElementBuilder {
 
         Label label = buildLabel();
         // ID will be generated on server side, use temporary ID 0
-        return new MusicBand(0,
+        return new MusicBand(1,
                 name,
                 coordinates,
                 creationDate,

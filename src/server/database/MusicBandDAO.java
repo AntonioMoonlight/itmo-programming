@@ -25,6 +25,12 @@ public class MusicBandDAO {
      * Saves a new MusicBand to the database
      */
     public boolean saveMusicBand(MusicBand band) {
+        if (band == null || band.getName() == null || band.getCoordinates() == null || 
+            band.getOwnerUsername() == null || band.getGenre() == null || band.getLabel() == null) {
+            logger.warn("Invalid MusicBand data provided for saving");
+            return false;
+        }
+        
         String sql = """
             INSERT INTO music_bands (name, coordinates_x, coordinates_y, creation_date,
                                    number_of_participants, establishment_date, genre, label_name, owner_username)
@@ -68,6 +74,12 @@ public class MusicBandDAO {
      * Updates an existing MusicBand in the database
      */
     public boolean updateMusicBand(MusicBand band) {
+        if (band == null || band.getId() <= 0 || band.getName() == null || band.getCoordinates() == null || 
+            band.getOwnerUsername() == null || band.getGenre() == null || band.getLabel() == null) {
+            logger.warn("Invalid MusicBand data provided for updating");
+            return false;
+        }
+        
         String sql = """
             UPDATE music_bands SET name = ?, coordinates_x = ?, coordinates_y = ?, 
                                  number_of_participants = ?, establishment_date = ?, genre = ?, label_name = ?
@@ -109,6 +121,11 @@ public class MusicBandDAO {
      * Removes a MusicBand from the database
      */
     public boolean removeMusicBand(int id, String ownerUsername) {
+        if (id <= 0 || ownerUsername == null || ownerUsername.trim().isEmpty()) {
+            logger.warn("Invalid parameters for removing MusicBand: id={}, owner={}", id, ownerUsername);
+            return false;
+        }
+        
         String sql = "DELETE FROM music_bands WHERE id = ? AND owner_username = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {

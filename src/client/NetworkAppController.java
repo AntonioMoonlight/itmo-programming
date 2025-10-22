@@ -384,19 +384,27 @@ public class NetworkAppController {
     }
     
     /**
-     * Authenticate with server using login or register
+     * Authenticate with server by attempting a simple command with credentials
+     * Server will auto-register if needed
      */
-    private boolean authenticateWithServer(String command, String username, String password) {
+    private boolean authenticateWithServer(String action, String username, String password) {
         try {
-            Request request = new Request(command, new String[]{username, password}, username, password);
+            // Use a simple command like "help" to test authentication
+            // Server will auto-register the user if authentication fails
+            Request request = new Request("help", new String[]{}, username, password);
             Response response = networkClient.sendRequestWithRetry(request, 3, 1000);
             
             if (response.isSuccess()) {
                 currentUsername = username;
                 currentPassword = password;
                 isAuthenticated = true;
-                consoleView.println(response.getMessage());
-                consoleView.println("Authentication successful! You can now use all commands.");
+                
+                if ("register".equals(action)) {
+                    consoleView.println("Registration successful! User '" + username + "' created and authenticated.");
+                } else {
+                    consoleView.println("Login successful! Welcome back, " + username + ".");
+                }
+                
                 return true;
             } else {
                 consoleView.println("Authentication failed: " + response.getMessage());

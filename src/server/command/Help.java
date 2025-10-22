@@ -15,45 +15,57 @@ public class Help extends Command {
 
     @Override
     public Response execute(String[] args) {
-        Map<String, Command> registry = commandManager.getRegistry();
+        try {
+            Map<String, Command> registry = commandManager.getRegistry();
+            
+            if (registry.isEmpty()) {
+                return new Response(true, "No commands are currently registered.");
+            }
 
-        int maxNameLength = registry.values().stream()
-                .map(Command::getDisplayedName)
-                .mapToInt(String::length)
-                .max()
-                .orElse(10);
+            int maxNameLength = registry.values().stream()
+                    .map(Command::getDisplayedName)
+                    .mapToInt(String::length)
+                    .max()
+                    .orElse(10);
 
-        int maxDescLength = registry.values().stream()
-                .map(Command::getDescription)
-                .mapToInt(String::length)
-                .max().orElse(10);
+            int maxDescLength = registry.values().stream()
+                    .map(Command::getDescription)
+                    .mapToInt(String::length)
+                    .max().orElse(10);
 
-        int argColumnWidth = "Args".length();
+            int argColumnWidth = Math.max("Args".length(), 4);
 
-        String border =
-                "+" + "-".repeat(maxNameLength + 2) +
-                        "+" + "-".repeat(maxDescLength + 2) +
-                        "+" + "-".repeat(argColumnWidth + 2) +
-                        "+";
+            String border =
+                    "+" + "-".repeat(maxNameLength + 2) +
+                            "+" + "-".repeat(maxDescLength + 2) +
+                            "+" + "-".repeat(argColumnWidth + 2) +
+                            "+";
 
-        String header = String.format(
-                "| %-" + maxNameLength + "s | %-" + maxDescLength + "s | %-" + argColumnWidth + "s |",
-                "Command", "Description", "Args");
-        
-        StringBuilder output = new StringBuilder();
-        output.append(border).append("\n");
-        output.append(header).append("\n");
-        output.append(border).append("\n");
+            String header = String.format(
+                    "| %-" + maxNameLength + "s | %-" + maxDescLength + "s | %-" + argColumnWidth + "s |",
+                    "Command", "Description", "Args");
+            
+            StringBuilder output = new StringBuilder();
+            output.append(border).append("\n");
+            output.append(header).append("\n");
+            output.append(border).append("\n");
 
-        for (Command cmd : registry.values()) {
-            output.append(String.format(
-                    "| %-" + maxNameLength + "s | %-" + maxDescLength + "s | %-" + argColumnWidth + "d |\n",
-                    cmd.getDisplayedName(),
-                    cmd.getDescription(),
-                    cmd.getVariableNumber()));
+            // Sort commands alphabetically for consistent output
+            registry.values().stream()
+                    .sorted((c1, c2) -> c1.getName().compareToIgnoreCase(c2.getName()))
+                    .forEach(cmd -> {
+                        output.append(String.format(
+                                "| %-" + maxNameLength + "s | %-" + maxDescLength + "s | %-" + argColumnWidth + "d |\n",
+                                cmd.getDisplayedName(),
+                                cmd.getDescription(),
+                                cmd.getVariableNumber()));
+                    });
+            
+            output.append(border);
+
+            return new Response(true, output.toString());
+        } catch (Exception e) {
+            return new Response(false, "Error generating help: " + e.getMessage());
         }
-        output.append(border);
-
-        return new Response(true, output.toString());
     }
 }

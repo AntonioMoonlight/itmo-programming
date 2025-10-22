@@ -24,27 +24,45 @@ public class AuthenticationService {
      */
     public boolean registerUser(String username, String password) {
         if (username == null || username.trim().isEmpty()) {
-            logger.warn("Registration failed: username is empty");
+            logger.warn("Registration failed: username is null or empty");
             return false;
         }
         
         if (password == null || password.trim().isEmpty()) {
-            logger.warn("Registration failed: password is empty");
+            logger.warn("Registration failed: password is null or empty");
             return false;
         }
+        
+        String normalizedUsername = username.trim();
 
-        if (userDAO.userExists(username)) {
-            logger.warn("Registration failed: user '{}' already exists", username);
+        try {
+            if (userDAO.userExists(normalizedUsername)) {
+                logger.warn("Registration failed: user '{}' already exists", normalizedUsername);
+                return false;
+            }
+        } catch (Exception e) {
+            logger.error("Registration failed: error checking user existence for '{}'", normalizedUsername, e);
             return false;
         }
 
         String passwordHash = hashPassword(password);
         if (passwordHash == null) {
-            logger.error("Registration failed: could not hash password for user '{}'", username);
+            logger.error("Registration failed: could not hash password for user '{}'", normalizedUsername);
             return false;
         }
 
-        return userDAO.registerUser(username, passwordHash);
+        try {
+            boolean result = userDAO.registerUser(normalizedUsername, passwordHash);
+            if (result) {
+                logger.info("User '{}' registered successfully", normalizedUsername);
+            } else {
+                logger.warn("Registration failed for user '{}' - DAO returned false", normalizedUsername);
+            }
+            return result;
+        } catch (Exception e) {
+            logger.error("Registration failed for user '{}' due to database error", normalizedUsername, e);
+            return false;
+        }
     }
 
     /**
@@ -55,14 +73,29 @@ public class AuthenticationService {
             logger.warn("Authentication failed: username or password is null");
             return false;
         }
-
-        String passwordHash = hashPassword(password);
-        if (passwordHash == null) {
-            logger.error("Authentication failed: could not hash password for user '{}'", username);
+        
+        String normalizedUsername = username.trim();
+        if (normalizedUsername.isEmpty()) {
+            logger.warn("Authentication failed: username is empty after trimming");
             return false;
         }
 
-        return userDAO.validateUser(username, passwordHash);
+        String passwordHash = hashPassword(password);
+        if (passwordHash == null) {
+            logger.error("Authentication failed: could not hash password for user '{}'", normalizedUsername);
+            return false;
+        }
+
+        try {
+            boolean result = userDAO.validateUser(normalizedUsername, passwordHash);
+            if (!result) {
+                logger.info("Authentication failed for user '{}' - invalid credentials", normalizedUsername);
+            }
+            return result;
+        } catch (Exception e) {
+            logger.error("Authentication failed for user '{}' due to database error", normalizedUsername, e);
+            return false;
+        }
     }
 
     /**
@@ -90,9 +123,19 @@ public class AuthenticationService {
     }
 
     /**
-     * Checks if a user exists
+     * Checks if a user exists with proper error handling
      */
     public boolean userExists(String username) {
-        return userDAO.userExists(username);
+        if (username == null || username.trim().isEmpty()) {
+            logger.warn("userExists check failed: username is null or empty");
+            return false;
+        }
+        
+        try {
+            return userDAO.userExists(username.trim());
+        } catch (Exception e) {
+            logger.error("Error checking if user '{}' exists", username, e);
+            return false;
+        }
     }
 }

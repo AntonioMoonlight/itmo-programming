@@ -31,7 +31,6 @@ public class ServerMain {
             }
         }
 
-        // Get database credentials from user input or environment
         String dbUsername = System.getenv("DB_USER");
         String dbPassword = System.getenv("DB_PASSWORD");
         String dbHost = System.getenv("DB_HOST");
@@ -65,35 +64,41 @@ public class ServerMain {
         }
 
         try {
-            // Initialize database connection
-            DatabaseConnection dbConnection = new DatabaseConnection(dbUsername, dbPassword, dbHost, dbName);
+            logger.info("Connecting to database at {}:{}/{}", dbHost, 5432, dbName);
+            final DatabaseConnection dbConnection = new DatabaseConnection(dbUsername, dbPassword, dbHost, dbName);
             dbConnection.connect();
-            logger.info("Database connection established successfully");
             
-            // Initialize DAOs
+            if (!dbConnection.isConnected()) {
+                throw new SQLException("Database connection verification failed");
+            }
+            logger.info("Database connection established and verified successfully");
+            
             UserDAO userDAO = new UserDAO(dbConnection.getConnection());
             MusicBandDAO musicBandDAO = new MusicBandDAO(dbConnection.getConnection());
             
-            // Initialize services
             AuthenticationService authService = new AuthenticationService(userDAO);
             CollectionManager collectionManager = new CollectionManager(musicBandDAO);
             CommandManager commandManager = new CommandManager();
 
-            // Register commands with authentication support
             registerCommands(commandManager, collectionManager, authService);
 
-            // Load existing data from database
-            List<String> messages = collectionManager.initFromDatabase();
-            logger.info("Collection loaded with {} items from database", collectionManager.getDeque().size());
-            messages.forEach(msg -> logger.info("Collection init: {}", msg));
+            try {
+                List<String> messages = collectionManager.initFromDatabase();
+                logger.info("Collection loaded with {} items from database", collectionManager.getDeque().size());
+                messages.forEach(msg -> logger.debug("Collection init: {}", msg));
+                
+                if (collectionManager.getDeque().isEmpty()) {
+                    logger.info("Collection is empty - ready for new data");
+                }
+            } catch (Exception e) {
+                logger.error("Failed to load collection from database", e);
+                throw new RuntimeException("Database initialization failed", e);
+            }
 
-            // Initialize server with authentication
             Server server = new Server(port, commandManager, collectionManager, authService);
             
-            // Add ExecuteScript command
             commandManager.register(new ExecuteScript(server.getRequestProcessor()));
             
-            // Shutdown hook - no file saving needed, data is in database
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 logger.info("Shutting down server...");
                 server.stop();
@@ -122,7 +127,6 @@ public class ServerMain {
     private static void registerCommands(CommandManager commandManager, CollectionManager collectionManager,
                                        AuthenticationService authService) {
         
-        // All commands require authentication
         commandManager.register(new Help(commandManager));
         commandManager.register(new History(commandManager));
         commandManager.register(new Show(collectionManager));
@@ -136,7 +140,5 @@ public class ServerMain {
         commandManager.register(new CountByLabel(collectionManager));
         commandManager.register(new FilterLessThanGenre(collectionManager));
         commandManager.register(new Info(collectionManager));
-        // Note: Save command removed since we use database instead of files
-        // Note: Register and Login commands removed - handled only for initial authentication
     }
 }

@@ -29,6 +29,7 @@ server\command\RemoveById.class
 server\command\RemoveLower.class
 server\command\SumOfNumberOfParticipants.class
 server\command\Add.class
+server\database\DatabaseConnectionManager.class
 client\InputSource.class
 server\FileManager$1.class
 server\command\Show.class

@@ -20,11 +20,15 @@ public class Add extends Command {
     @Override
     public Response execute(String[] args, MusicBand musicBand) {
         if (musicBand == null) {
-            return new Response(false, "Add command requires MusicBand data");
+            return new Response(false, "Add command requires valid MusicBand data");
         }
         
-        String msg = collectionManager.add(musicBand);
-        return new Response(true, msg);
+        try {
+            String result = collectionManager.add(musicBand);
+            return new Response(true, result);
+        } catch (Exception e) {
+            return new Response(false, "Error adding MusicBand: " + e.getMessage());
+        }
     }
 
     @Override

@@ -4,7 +4,6 @@ import server.CommandManager;
 import common.Response;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class History extends Command {
@@ -18,18 +17,25 @@ public class History extends Command {
 
     @Override
     public Response execute(String[] args) {
-        List<String> firstEight = new ArrayList<>(8);
-        Iterator<String> it = commandManager.getHistory().iterator();
-        int count = 0;
-        while (it.hasNext() && count < 8) {
-            firstEight.add(it.next());
-            count++;
+        try {
+            List<String> historyList = new ArrayList<>(commandManager.getHistory());
+            
+            if (historyList.isEmpty()) {
+                return new Response(true, "No commands in history.");
+            }
+            
+            // Get up to 8 most recent commands
+            int maxItems = Math.min(8, historyList.size());
+            List<String> recentCommands = historyList.subList(0, maxItems);
+            
+            StringBuilder output = new StringBuilder("Command history (most recent first):\n");
+            for (int i = 0; i < recentCommands.size(); i++) {
+                output.append(String.format("%d. %s\n", i + 1, recentCommands.get(i)));
+            }
+            
+            return new Response(true, output.toString().trim());
+        } catch (Exception e) {
+            return new Response(false, "Error retrieving command history: " + e.getMessage());
         }
-
-        if (firstEight.isEmpty()) {
-            return new Response(true, "No commands in history.");
-        }
-        
-        return new Response(true, "Command history:\n" + String.join("\n", firstEight));
     }
 }

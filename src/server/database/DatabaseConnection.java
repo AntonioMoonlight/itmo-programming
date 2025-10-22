@@ -4,9 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 /**
  * Manages database connection for PostgreSQL
@@ -30,49 +28,32 @@ public class DatabaseConnection {
     }
 
     /**
-     * Establishes connection to the database
+     * Establishes connection to the database and initializes schema
      */
     public void connect() throws SQLException {
-        try {
-            Class.forName("org.postgresql.Driver");
-            connection = DriverManager.getConnection(dbUrl, username, password);
-            logger.info("Connected to PostgreSQL database successfully at {}", dbUrl);
-            initializeTables();
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("PostgreSQL driver not found", e);
-        }
+        connection = DatabaseConnectionManager.createConnection(
+            extractHost(dbUrl), extractDatabase(dbUrl), username, password);
+        logger.info("Connected to PostgreSQL database successfully at {}", dbUrl);
+        
+        // Initialize database schema
+        DatabaseConnectionManager.initializeSchema(connection);
     }
-
+    
     /**
-     * Creates necessary tables if they don't exist
+     * Extracts host from JDBC URL
      */
-    private void initializeTables() throws SQLException {
-        try (Statement stmt = connection.createStatement()) {
-            stmt.executeUpdate("""
-                CREATE TABLE IF NOT EXISTS users (
-                    username VARCHAR(255) PRIMARY KEY,
-                    password_hash VARCHAR(64) NOT NULL
-                )
-            """);
-
-            stmt.executeUpdate("""
-                CREATE TABLE IF NOT EXISTS music_bands (
-                    id SERIAL PRIMARY KEY,
-                    name VARCHAR(255) NOT NULL,
-                    coordinates_x INTEGER NOT NULL,
-                    coordinates_y DOUBLE PRECISION NOT NULL,
-                    creation_date TIMESTAMP NOT NULL,
-                    number_of_participants INTEGER NOT NULL CHECK (number_of_participants > 0),
-                    establishment_date DATE,
-                    genre VARCHAR(50) NOT NULL,
-                    label_name VARCHAR(255) NOT NULL,
-                    owner_username VARCHAR(255) NOT NULL,
-                    FOREIGN KEY (owner_username) REFERENCES users(username)
-                )
-            """);
-
-            logger.info("Database tables initialized successfully");
-        }
+    private String extractHost(String jdbcUrl) {
+        // Extract host from jdbc:postgresql://host:port/database
+        String[] parts = jdbcUrl.split("//")[1].split(":");
+        return parts[0];
+    }
+    
+    /**
+     * Extracts database name from JDBC URL
+     */
+    private String extractDatabase(String jdbcUrl) {
+        // Extract database from jdbc:postgresql://host:port/database
+        return jdbcUrl.substring(jdbcUrl.lastIndexOf("/") + 1);
     }
 
     /**
@@ -86,24 +67,14 @@ public class DatabaseConnection {
      * Closes the database connection
      */
     public void close() {
-        try {
-            if (connection != null && !connection.isClosed()) {
-                connection.close();
-                logger.info("Database connection closed");
-            }
-        } catch (SQLException e) {
-            logger.error("Error closing database connection", e);
-        }
+        DatabaseConnectionManager.closeConnection(connection);
+        connection = null;
     }
 
     /**
      * Checks if connection is valid
      */
     public boolean isConnected() {
-        try {
-            return connection != null && !connection.isClosed() && connection.isValid(5);
-        } catch (SQLException e) {
-            return false;
-        }
+        return DatabaseConnectionManager.testConnection(connection);
     }
 }

@@ -1,61 +1,217 @@
-2025-10-22 16:43:31.617 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
-2025-10-22 16:43:31.646 [main] INFO  server.database.DatabaseConnection - Database tables initialized successfully
-2025-10-22 16:43:31.647 [main] INFO  server.ServerMain - Database connection established successfully
-2025-10-22 16:43:31.692 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
-2025-10-22 16:43:31.713 [main] INFO  server.CollectionManager - Initialized collection with 1 bands
-2025-10-22 16:43:31.715 [main] INFO  server.ServerMain - Collection loaded with 1 items from database
-2025-10-22 16:43:31.717 [main] INFO  server.ServerMain - Collection init: Id 3: Validation succeeded.
-2025-10-22 16:43:31.717 [main] INFO  server.ServerMain - Starting server on port 8080
-2025-10-22 16:43:31.724 [main] INFO  server.network.Server - Starting server on port 8080
-2025-10-22 16:43:31.915 [main] INFO  server.network.Server - Server started successfully on port 8080
-2025-10-22 16:43:36.580 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64415
-2025-10-22 16:43:41.904 [main] INFO  server.network.Server - Received request: login from /127.0.0.1:64415
-2025-10-22 16:43:41.914 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:43:41.918 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:43:45.308 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:64415
-2025-10-22 16:43:45.308 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:43:45.333 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:43:48.658 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64415
-2025-10-22 16:43:48.661 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:43:48.679 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:44:17.736 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64418
-2025-10-22 16:44:22.515 [main] INFO  server.network.Server - Received request: login from /127.0.0.1:64418
-2025-10-22 16:44:22.523 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:44:22.523 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:44:24.526 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:64418
-2025-10-22 16:44:24.530 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:44:24.532 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:44:26.691 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64418
-2025-10-22 16:44:26.691 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:44:26.691 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:44:30.553 [main] INFO  server.network.Server - Received request: remove_by_id from /127.0.0.1:64418
-2025-10-22 16:44:30.554 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:44:30.556 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:44:38.833 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64418
-2025-10-22 16:44:38.833 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:44:38.837 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:44:46.222 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64415
-2025-10-22 16:44:46.222 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:44:46.224 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:44:56.699 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64415
-2025-10-22 16:44:56.699 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:44:56.714 [main] INFO  server.database.MusicBandDAO - MusicBand with ID 3 updated successfully
-2025-10-22 16:44:56.718 [main] INFO  server.CollectionManager - Updated MusicBand with ID 3 for user 'antonio'
-2025-10-22 16:44:56.720 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:44:58.781 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64415
-2025-10-22 16:44:58.781 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
-2025-10-22 16:44:58.781 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
-2025-10-22 16:45:15.578 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:64418
-2025-10-22 16:45:15.578 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:45:15.593 [main] INFO  server.database.MusicBandDAO - MusicBand 'moonlight' saved with ID 4
-2025-10-22 16:45:15.602 [main] INFO  server.CollectionManager - Added MusicBand 'moonlight' with ID 4 to memory collection
-2025-10-22 16:45:15.602 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:45:16.856 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64418
-2025-10-22 16:45:16.856 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
-2025-10-22 16:45:16.856 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
-2025-10-22 16:47:14.424 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64418]: Client disconnected
-2025-10-22 16:47:14.424 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64418
-2025-10-22 16:47:17.840 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64415]: Client disconnected
-2025-10-22 16:47:17.840 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64415
-2025-10-22 16:47:21.192 [Thread-0] INFO  server.ServerMain - Shutting down server...
-2025-10-22 16:47:21.192 [Thread-0] INFO  server.network.Server - Stopping server...
+2025-10-22 21:05:05.619 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 21:05:05.828 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 21:05:05.832 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 21:05:05.832 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 21:05:05.843 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 21:05:05.851 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 21:05:05.856 [main] INFO  server.IdGenerator - ID generator initialized with start value: 0
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 21:05:05.859 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 21:05:05.865 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 21:05:05.865 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 21:05:05.866 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 21:05:05.866 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 21:05:05.868 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 21:05:05.868 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 21:05:05.868 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 21:05:05.891 [main] INFO  server.database.MusicBandDAO - Loaded 2 MusicBands from database
+2025-10-22 21:05:05.906 [main] INFO  server.IdGenerator - Counter updated from 0 to 4
+2025-10-22 21:05:05.916 [main] INFO  server.CollectionManager - Initialized collection with 2 bands
+2025-10-22 21:05:05.916 [main] INFO  server.ServerMain - Collection loaded with 2 items from database
+2025-10-22 21:05:05.925 [main] INFO  server.CommandManager - Registered command: execute_script
+2025-10-22 21:05:05.926 [main] INFO  server.ServerMain - Starting server on port 8080
+2025-10-22 21:05:05.926 [main] INFO  server.network.Server - Starting server on port 8080
+2025-10-22 21:05:06.116 [main] INFO  server.network.Server - Server started successfully on port 8080
+2025-10-22 21:05:10.094 [main] INFO  server.network.Server - New client connected: /127.0.0.1:49316
+2025-10-22 21:05:16.506 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:49316
+2025-10-22 21:05:16.507 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:05:16.524 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49316
+2025-10-22 21:05:18.993 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:49316
+2025-10-22 21:05:18.998 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:05:19.009 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49316
+2025-10-22 21:06:05.815 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:49316
+2025-10-22 21:06:05.817 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:06:05.820 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49316
+2025-10-22 21:06:07.244 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:49316
+2025-10-22 21:06:07.244 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:06:07.244 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49316
+2025-10-22 21:06:17.565 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:49316
+2025-10-22 21:06:17.570 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:06:17.572 [main] WARN  server.CollectionManager - Attempted to update with invalid MusicBand data: Id must be positive
+2025-10-22 21:06:17.573 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49316
+2025-10-22 21:12:15.442 [Thread-0] INFO  server.ServerMain - Shutting down server...
+2025-10-22 21:12:15.442 [Thread-0] INFO  server.network.Server - Stopping server...
+2025-10-22 21:12:43.420 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 21:12:43.627 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 21:12:43.635 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 21:12:43.635 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 21:12:43.647 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 21:12:43.651 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 21:12:43.656 [main] INFO  server.IdGenerator - ID generator initialized with start value: 0
+2025-10-22 21:12:43.666 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 21:12:43.667 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 21:12:43.669 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 21:12:43.669 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 21:12:43.669 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 21:12:43.671 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 21:12:43.671 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 21:12:43.671 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 21:12:43.689 [main] INFO  server.database.MusicBandDAO - Loaded 2 MusicBands from database
+2025-10-22 21:12:43.699 [main] INFO  server.IdGenerator - Counter updated from 0 to 4
+2025-10-22 21:12:43.709 [main] INFO  server.CollectionManager - Initialized collection with 2 bands
+2025-10-22 21:12:43.709 [main] INFO  server.ServerMain - Collection loaded with 2 items from database
+2025-10-22 21:12:43.720 [main] INFO  server.CommandManager - Registered command: execute_script
+2025-10-22 21:12:43.720 [main] INFO  server.ServerMain - Starting server on port 8080
+2025-10-22 21:12:43.720 [main] INFO  server.network.Server - Starting server on port 8080
+2025-10-22 21:12:43.908 [main] INFO  server.network.Server - Server started successfully on port 8080
+2025-10-22 21:12:51.539 [main] INFO  server.network.Server - New client connected: /127.0.0.1:49722
+2025-10-22 21:12:56.092 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:49722
+2025-10-22 21:12:56.096 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:12:56.119 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:12:57.795 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:49722
+2025-10-22 21:12:57.797 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:12:57.817 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:13:28.119 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:49722
+2025-10-22 21:13:28.121 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:13:28.124 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:13:37.176 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:49722
+2025-10-22 21:13:37.178 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:13:37.199 [main] INFO  server.database.MusicBandDAO - MusicBand with ID 3 updated successfully
+2025-10-22 21:13:37.201 [main] INFO  server.CollectionManager - Updated MusicBand with ID 3 for user 'antonio'
+2025-10-22 21:13:37.203 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:13:39.680 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:49722
+2025-10-22 21:13:39.681 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:13:39.683 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:13:51.116 [main] INFO  server.network.Server - Received request: remove_by_id from /127.0.0.1:49722
+2025-10-22 21:13:51.118 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:13:51.125 [main] INFO  server.database.MusicBandDAO - MusicBand with ID 3 removed successfully
+2025-10-22 21:13:51.126 [main] INFO  server.CollectionManager - Removed MusicBand with ID 3 for user 'antonio'
+2025-10-22 21:13:51.127 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:13:52.425 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:49722
+2025-10-22 21:13:52.426 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:13:52.427 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:15:23.216 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:49722
+2025-10-22 21:15:23.216 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:15:23.223 [main] WARN  server.CollectionManager - Attempted to add invalid MusicBand: Id must be positive
+2025-10-22 21:15:23.223 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 21:15:27.117 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:49722
+2025-10-22 21:15:27.117 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 21:15:27.117 [main] INFO  server.network.Server - Response sent to /127.0.0.1:49722
+2025-10-22 22:16:05.531 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:49722]: Connection reset
+2025-10-22 22:16:05.548 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:49722
+2025-10-22 22:16:08.699 [Thread-0] INFO  server.ServerMain - Shutting down server...
+2025-10-22 22:16:08.705 [Thread-0] INFO  server.network.Server - Stopping server...
+2025-10-22 22:16:08.711 [Thread-0] INFO  server.network.Server - Server stopped
+2025-10-22 22:16:08.711 [Thread-0] INFO  server.ServerMain - Database connection closed
+2025-10-22 22:16:51.556 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 22:16:51.789 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:16:51.789 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:16:51.789 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 22:16:51.810 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 22:16:51.824 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 22:16:51.829 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 22:16:51.829 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 22:16:51.829 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 22:16:51.832 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 22:16:51.857 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
+2025-10-22 22:19:21.809 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 22:19:21.976 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:19:21.976 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:19:21.987 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 22:19:21.997 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 22:19:22.006 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 22:19:22.010 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 22:19:22.010 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 22:19:22.010 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 22:19:22.010 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 22:19:22.013 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 22:19:22.014 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 22:19:22.018 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 22:19:22.027 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
+2025-10-22 22:21:26.039 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 22:21:26.209 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:21:26.210 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:21:26.211 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 22:21:26.220 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 22:21:26.229 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 22:21:26.240 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 22:21:26.240 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 22:21:26.241 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 22:21:26.241 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 22:21:26.241 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 22:21:26.242 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 22:21:26.242 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 22:21:26.242 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 22:21:26.243 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 22:21:26.243 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 22:21:26.243 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 22:21:26.243 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 22:21:26.244 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 22:21:26.256 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
+2025-10-22 22:22:47.588 [main] INFO  server.ServerMain - Connecting to database at localhost:5432/postgres
+2025-10-22 22:22:47.789 [main] INFO  server.database.DatabaseConnectionManager - Database connection created successfully to jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:22:47.789 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 22:22:47.794 [main] INFO  server.database.DatabaseConnectionManager - Initializing database schema...
+2025-10-22 22:22:47.811 [main] INFO  server.database.DatabaseConnectionManager - Database schema initialized successfully
+2025-10-22 22:22:47.834 [main] INFO  server.ServerMain - Database connection established and verified successfully
+2025-10-22 22:22:47.845 [main] INFO  server.CommandManager - Registered command: help
+2025-10-22 22:22:47.847 [main] INFO  server.CommandManager - Registered command: history
+2025-10-22 22:22:47.847 [main] INFO  server.CommandManager - Registered command: show
+2025-10-22 22:22:47.847 [main] INFO  server.CommandManager - Registered command: add
+2025-10-22 22:22:47.847 [main] INFO  server.CommandManager - Registered command: remove_by_id
+2025-10-22 22:22:47.847 [main] INFO  server.CommandManager - Registered command: update_by_id
+2025-10-22 22:22:47.849 [main] INFO  server.CommandManager - Registered command: clear
+2025-10-22 22:22:47.849 [main] INFO  server.CommandManager - Registered command: head
+2025-10-22 22:22:47.850 [main] INFO  server.CommandManager - Registered command: remove_lower
+2025-10-22 22:22:47.850 [main] INFO  server.CommandManager - Registered command: sum_of_number_of_participants
+2025-10-22 22:22:47.850 [main] INFO  server.CommandManager - Registered command: count_by_label
+2025-10-22 22:22:47.850 [main] INFO  server.CommandManager - Registered command: filter_less_than_genre
+2025-10-22 22:22:47.851 [main] INFO  server.CommandManager - Registered command: info
+2025-10-22 22:22:47.868 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
+2025-10-22 22:22:47.883 [main] INFO  server.ServerMain - Initialized collection with 1 bands
+2025-10-22 22:22:47.886 [main] INFO  server.ServerMain - Collection loaded with 1 items from database
+2025-10-22 22:22:47.890 [main] INFO  server.CommandManager - Registered command: execute_script
+2025-10-22 22:22:47.891 [main] INFO  server.ServerMain - Starting server on port 8080
+2025-10-22 22:22:47.892 [main] INFO  server.network.Server - Starting server on port 8080
+2025-10-22 22:22:48.050 [main] INFO  server.network.Server - Server started successfully on port 8080
+2025-10-22 22:22:53.241 [main] INFO  server.network.Server - New client connected: /127.0.0.1:54384
+2025-10-22 22:22:57.963 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:54384
+2025-10-22 22:22:57.970 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 22:22:57.987 [main] INFO  server.network.Server - Response sent to /127.0.0.1:54384
+2025-10-22 22:22:59.438 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:54384
+2025-10-22 22:22:59.441 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 22:22:59.463 [main] INFO  server.network.Server - Response sent to /127.0.0.1:54384
+2025-10-22 22:23:08.951 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:54384
+2025-10-22 22:23:08.954 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 22:23:08.956 [main] INFO  server.network.Server - Response sent to /127.0.0.1:54384
+2025-10-22 22:23:11.156 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:54384
+2025-10-22 22:23:11.156 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 22:23:11.156 [main] INFO  server.network.Server - Response sent to /127.0.0.1:54384
+2025-10-22 22:25:08.287 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:54384]: Client disconnected
+2025-10-22 22:25:08.288 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:54384
+2025-10-22 22:25:10.529 [Thread-0] INFO  server.ServerMain - Shutting down server...
+2025-10-22 22:25:10.530 [Thread-0] INFO  server.network.Server - Stopping server...
