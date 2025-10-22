@@ -33,8 +33,8 @@ public class MusicBandDAO {
         
         String sql = """
             INSERT INTO music_bands (name, coordinates_x, coordinates_y, creation_date,
-                                   number_of_participants, establishment_date, genre, label_name, owner_username)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                   number_of_participants, establishment_date, genre, label_name, label_bands, owner_username)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """;
 
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -52,7 +52,14 @@ public class MusicBandDAO {
             
             stmt.setString(7, band.getGenre().toString());
             stmt.setString(8, band.getLabel().getName());
-            stmt.setString(9, band.getOwnerUsername());
+            
+            if (band.getLabel().getBands() != null) {
+                stmt.setInt(9, band.getLabel().getBands());
+            } else {
+                stmt.setNull(9, Types.INTEGER);
+            }
+            
+            stmt.setString(10, band.getOwnerUsername());
 
             int rowsAffected = stmt.executeUpdate();
             if (rowsAffected > 0) {
@@ -82,7 +89,7 @@ public class MusicBandDAO {
         
         String sql = """
             UPDATE music_bands SET name = ?, coordinates_x = ?, coordinates_y = ?, 
-                                 number_of_participants = ?, establishment_date = ?, genre = ?, label_name = ?
+                                 number_of_participants = ?, establishment_date = ?, genre = ?, label_name = ?, label_bands = ?
             WHERE id = ? AND owner_username = ?
         """;
 
@@ -100,8 +107,15 @@ public class MusicBandDAO {
             
             stmt.setString(6, band.getGenre().toString());
             stmt.setString(7, band.getLabel().getName());
-            stmt.setInt(8, band.getId());
-            stmt.setString(9, band.getOwnerUsername());
+            
+            if (band.getLabel().getBands() != null) {
+                stmt.setInt(8, band.getLabel().getBands());
+            } else {
+                stmt.setNull(8, Types.INTEGER);
+            }
+            
+            stmt.setInt(9, band.getId());
+            stmt.setString(10, band.getOwnerUsername());
 
             int rowsAffected = stmt.executeUpdate();
             if (rowsAffected > 0) {
@@ -207,7 +221,8 @@ public class MusicBandDAO {
             
             MusicGenre genre = MusicGenre.valueOf(rs.getString("genre"));
             String labelName = rs.getString("label_name");
-            Label label = new Label(labelName, null);
+            Integer labelBands = rs.getObject("label_bands", Integer.class);
+            Label label = new Label(labelName, labelBands);
             String ownerUsername = rs.getString("owner_username");
 
             return new MusicBand(id, name, coordinates, creationDate, numberOfParticipants,
@@ -235,4 +250,6 @@ public class MusicBandDAO {
         }
         return 1;
     }
+
+
 }

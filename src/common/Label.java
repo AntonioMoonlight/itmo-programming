@@ -14,6 +14,10 @@ public class Label implements Serializable {
         return name;
     }
 
+    public Integer getBands() {
+        return bands;
+    }
+
     @Override
     public String toString() {
         return String.format("%s (%s)", name,

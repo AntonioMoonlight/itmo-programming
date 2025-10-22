@@ -192,15 +192,17 @@ public class CollectionManager {
 
     // Overloaded method for backward compatibility
     public void update(int id, MusicBand newBand) {
-        MusicBand copy = new MusicBand(newBand);
-        idGen.assignId(id, copy);
+        MusicBand copy = new MusicBand(id, newBand.getName(), newBand.getCoordinates(),
+                LocalDateTime.now(), newBand.getNumberOfParticipants(),
+                newBand.getEstablishmentDate(), newBand.getGenre(), newBand.getLabel(), 
+                newBand.getOwnerUsername());
         
         boolean found = deque.stream()
                 .filter(band -> band.getId() == id)
                 .findFirst()
                 .map(band -> {
                     deque.remove(band);
-                    add(copy);
+                    deque.addLast(copy);
                     return true;
                 })
                 .orElse(false);
@@ -264,10 +266,6 @@ public class CollectionManager {
 
     public ArrayDeque<MusicBand> getDeque() {
         return deque;
-    }
-
-    public IdGenerator getIdGenerator() {
-        return idGen;
     }
 
     public LocalDateTime getInitDate() {

@@ -30,7 +30,6 @@ public class DatabaseConnectionManager {
                 )
             """);
 
-            // Create music_bands table - fixing coordinate types bug
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS music_bands (
                     id SERIAL PRIMARY KEY,
@@ -42,9 +41,16 @@ public class DatabaseConnectionManager {
                     establishment_date DATE,
                     genre VARCHAR(50) NOT NULL,
                     label_name VARCHAR(255) NOT NULL,
+                    label_bands INTEGER,
                     owner_username VARCHAR(255) NOT NULL,
                     FOREIGN KEY (owner_username) REFERENCES users(username)
                 )
+            """);
+
+            // Add label_bands column if it doesn't exist (migration for existing databases)
+            stmt.executeUpdate("""
+                ALTER TABLE music_bands 
+                ADD COLUMN IF NOT EXISTS label_bands INTEGER
             """);
 
             logger.info("Database schema initialized successfully");
@@ -72,7 +78,7 @@ public class DatabaseConnectionManager {
             Class.forName("org.postgresql.Driver");
             String jdbcUrl = "jdbc:postgresql://" + host + ":5432/" + database;
             Connection connection = DriverManager.getConnection(jdbcUrl, username, password);
-            connection.setAutoCommit(true); // Default mode for most operations
+            connection.setAutoCommit(true);
             logger.info("Database connection created successfully to {}", jdbcUrl);
             return connection;
         } catch (ClassNotFoundException e) {

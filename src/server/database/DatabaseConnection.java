@@ -43,7 +43,6 @@ public class DatabaseConnection {
      * Extracts host from JDBC URL
      */
     private String extractHost(String jdbcUrl) {
-        // Extract host from jdbc:postgresql://host:port/database
         String[] parts = jdbcUrl.split("//")[1].split(":");
         return parts[0];
     }
@@ -52,7 +51,6 @@ public class DatabaseConnection {
      * Extracts database name from JDBC URL
      */
     private String extractDatabase(String jdbcUrl) {
-        // Extract database from jdbc:postgresql://host:port/database
         return jdbcUrl.substring(jdbcUrl.lastIndexOf("/") + 1);
     }
 
