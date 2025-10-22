@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import server.CommandManager;
 import server.CollectionManager;
+import server.auth.AuthenticationService;
 import common.Request;
 import common.Response;
 
@@ -30,9 +31,14 @@ public class Server {
 
     private final Map<SocketChannel, ClientHandler> clients = new HashMap<>();
 
+    public Server(int port, CommandManager commandManager, CollectionManager collectionManager, AuthenticationService authService) {
+        this.port = port;
+        this.requestProcessor = new RequestProcessor(commandManager, authService);
+    }
+
     public Server(int port, CommandManager commandManager, CollectionManager collectionManager) {
         this.port = port;
-        this.requestProcessor = new RequestProcessor(commandManager);
+        this.requestProcessor = new RequestProcessor(commandManager, null);
     }
 
     public void start() throws IOException {

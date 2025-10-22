@@ -1,6 +1,7 @@
 package server.command;
 
 import server.CollectionManager;
+import server.auth.AuthContext;
 import common.Response;
 
 public class RemoveById extends Command {
@@ -13,13 +14,19 @@ public class RemoveById extends Command {
 
     @Override
     public Response execute(String[] args) {
+        String currentUser = AuthContext.getCurrentUser();
+        if (currentUser == null) {
+            return new Response(false, "Authentication required");
+        }
+        
         try {
             int id = Integer.parseInt(args[0]);
-             if (collectionManager.removeById(id)) {
-                 return new Response(true, "Element with ID " + id + " removed successfully.");
-             } else {
-                 return new Response(false, "An element with given ID does not exist.");
-             }
+            
+            if (collectionManager.removeById(id, currentUser)) {
+                return new Response(true, "Element with ID " + id + " removed successfully.");
+            } else {
+                return new Response(false, "Element with ID " + id + " does not exist or you don't own it.");
+            }
         }
         catch (NumberFormatException e) {
             return new Response(false, e.getMessage());

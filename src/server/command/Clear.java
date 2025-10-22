@@ -1,6 +1,7 @@
 package server.command;
 
 import server.CollectionManager;
+import server.auth.AuthContext;
 import common.Response;
 
 public class Clear extends Command {
@@ -13,7 +14,12 @@ public class Clear extends Command {
 
     @Override
     public Response execute(String[] args) {
-        collectionManager.clear();
-        return new Response(true, "Collection cleared.");
+        String currentUser = AuthContext.getCurrentUser();
+        if (currentUser == null) {
+            return new Response(false, "Authentication required");
+        }
+        
+        collectionManager.clearUserObjects(currentUser);
+        return new Response(true, "Your objects cleared from collection.");
     }
 }

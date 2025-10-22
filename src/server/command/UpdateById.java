@@ -1,6 +1,7 @@
 package server.command;
 
 import server.CollectionManager;
+import server.auth.AuthContext;
 import common.Response;
 import common.MusicBand;
 
@@ -14,7 +15,26 @@ public class UpdateById extends Command {
 
     @Override
     public Response execute(String[] args) {
-        return new Response(false, "UpdateById command requires MusicBand data");
+        // When called without MusicBand data, check permissions only
+        String currentUser = AuthContext.getCurrentUser();
+        if (currentUser == null) {
+            return new Response(false, "Authentication required");
+        }
+        
+        try {
+            int id = Integer.parseInt(args[0]);
+            
+            // Check if element with given ID exists and user owns it
+            if (!collectionManager.userOwns(id, currentUser)) {
+                return new Response(false, "Element with ID " + id + " does not exist or you don't own it.");
+            }
+            
+            // Permission granted - indicate that client should proceed with input collection
+            return new Response(true, "PERMISSION_GRANTED");
+            
+        } catch (NumberFormatException e) {
+            return new Response(false, "Invalid ID format");
+        }
     }
     
     @Override
@@ -23,16 +43,25 @@ public class UpdateById extends Command {
             return new Response(false, "UpdateById command requires MusicBand data");
         }
         
+        String currentUser = AuthContext.getCurrentUser();
+        if (currentUser == null) {
+            return new Response(false, "Authentication required");
+        }
+        
         try {
             int id = Integer.parseInt(args[0]);
             
-            // Check if element with given ID exists
-            if (collectionManager.getDeque().stream().noneMatch(b -> b.getId() == id)) {
-                return new Response(false, "An element with given ID does not exist.");
+            // Check if element with given ID exists and user owns it
+            if (!collectionManager.userOwns(id, currentUser)) {
+                return new Response(false, "Element with ID " + id + " does not exist or you don't own it.");
             }
             
-            collectionManager.update(id, musicBand);
-            return new Response(true, "Element with ID " + id + " updated successfully.");
+            boolean updated = collectionManager.update(id, musicBand, currentUser);
+            if (updated) {
+                return new Response(true, "Element with ID " + id + " updated successfully.");
+            } else {
+                return new Response(false, "Failed to update element with ID " + id);
+            }
             
         } catch (NumberFormatException e) {
             return new Response(false, "Invalid ID format");

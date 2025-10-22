@@ -20,8 +20,13 @@ public class NetworkAppController {
     private final Set<String> activeScripts = new HashSet<>();
     private boolean isRunning = true;
     
+    // Authentication state
+    private String currentUsername = null;
+    private String currentPassword = null;
+    private boolean isAuthenticated = false;
+    
     // Client-side command blacklist (commands that should not be sent to server)
-    private final Set<String> clientOnlyCommands = Set.of();
+    private final Set<String> clientOnlyCommands = Set.of("logout");
     private final Set<String> serverOnlyCommands = Set.of("save");
 
     private record ParsedCommand(String name, String[] args) {}
@@ -40,10 +45,20 @@ public class NetworkAppController {
         // Try to connect to server
         try {
             networkClient.connect();
+            consoleView.println("Connected to server successfully!");
         } catch (IOException e) {
             consoleView.println("Failed to connect to server: " + e.getMessage());
             consoleView.println("Please check if server is running and try again.");
             return;
+        }
+        
+        // Authenticate user at startup if interactive
+        if (inputSource.isInteractive()) {
+            if (!authenticateUser()) {
+                consoleView.println("Authentication failed. Exiting...");
+                networkClient.disconnect();
+                return;
+            }
         }
 
         while (isRunning) {
@@ -86,13 +101,23 @@ public class NetworkAppController {
             consoleView.println("Command '" + commandName + "' is not available on client side.");
             return;
         }
+        
+        // All commands require authentication
+        if (!isAuthenticated) {
+            consoleView.println("Authentication required. Please restart the client to authenticate.");
+            return;
+        }
 
         // Send command to server
         processServerCommand(parsedCommand);
     }
 
     private void handleClientCommand(ParsedCommand parsedCommand) {
-        consoleView.println("Unknown client command: " + parsedCommand.name());
+        if ("logout".equals(parsedCommand.name())) {
+            logout();
+        } else {
+            consoleView.println("Unknown client command: " + parsedCommand.name());
+        }
     }
 
     private void processServerCommand(ParsedCommand parsedCommand) {
@@ -119,7 +144,7 @@ public class NetworkAppController {
                     
                     String scriptContent = readScriptWithNested(fileName);
                     
-                    request = new Request(parsedCommand.name(), parsedCommand.args(), scriptContent);
+                    request = new Request(parsedCommand.name(), parsedCommand.args(), scriptContent, currentUsername, currentPassword);
                     
                 } catch (Exception e) {
                     consoleView.println("Error reading script file: " + e.getMessage());
@@ -129,15 +154,40 @@ public class NetworkAppController {
                 }
                 
             } else if (needsObjectData(parsedCommand.name())) {
-                MusicBand musicBand = elementBuilder.buildMusicBand();
-                request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand);
+                // For update_by_id, check permissions first before asking for input
+                if ("update_by_id".equals(parsedCommand.name())) {
+                    // Send a permission check request first (without MusicBand data)
+                    Request permissionCheckRequest = new Request(parsedCommand.name(), parsedCommand.args(), currentUsername, currentPassword);
+                    Response permissionResponse = networkClient.sendRequestWithRetry(permissionCheckRequest, 3, 1000);
+                    
+                    if (!permissionResponse.isSuccess()) {
+                        // Permission denied, don't ask for input
+                        handleResponse(permissionResponse, parsedCommand.name());
+                        return;
+                    }
+                    
+                    // Check if this was just a permission check (server returns PERMISSION_GRANTED)
+                    if ("PERMISSION_GRANTED".equals(permissionResponse.getMessage())) {
+                        // Permission granted, continue with normal flow - ask for input
+                        MusicBand musicBand = elementBuilder.buildMusicBand();
+                        request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand, currentUsername, currentPassword);
+                    } else {
+                        // Some other success response, just handle it
+                        handleResponse(permissionResponse, parsedCommand.name());
+                        return;
+                    }
+                } else {
+                    // For other commands that need object data (add, remove_lower)
+                    MusicBand musicBand = elementBuilder.buildMusicBand();
+                    request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand, currentUsername, currentPassword);
+                }
             } else {
-                request = new Request(parsedCommand.name(), parsedCommand.args());
+                // All requests include authentication credentials
+                request = new Request(parsedCommand.name(), parsedCommand.args(), currentUsername, currentPassword);
             }
             
-            // Send request with retry logic for server unavailability
             Response response = networkClient.sendRequestWithRetry(request, 3, 1000);
-            handleResponse(response);
+            handleResponse(response, parsedCommand.name());
             
         } catch (ElementBuilder.NoMoreInputException e) {
             consoleView.println("Input not available.");
@@ -162,7 +212,7 @@ public class NetworkAppController {
         return new ParsedCommand(name, args);
     }
 
-    private void handleResponse(Response response) {
+    private void handleResponse(Response response, String commandName) {
         if (!response.isSuccess()) {
             consoleView.println("Failure: " + response.getMessage());
         } else {
@@ -263,5 +313,113 @@ public class NetworkAppController {
 
     public void removeActiveScript(String fileName) {
         activeScripts.remove(fileName);
+    }
+
+    /**
+     * Handles user authentication at startup
+     * @return true if authentication successful, false otherwise
+     */
+    private boolean authenticateUser() {
+        consoleView.println("\n=== Authentication Required ===");
+        consoleView.println("All commands require authentication.");
+        
+        while (!isAuthenticated) {
+            consoleView.println("\nChoose an option:");
+            consoleView.println("1. Login with existing account");
+            consoleView.println("2. Register new account");
+            consoleView.println("3. Exit");
+            consoleView.print("Enter choice (1-3): ");
+            
+            Optional<String> choice = StdInSource.INSTANCE.nextLine();
+            if (choice.isEmpty()) continue;
+            
+            switch (choice.get().trim()) {
+                case "1":
+                    if (performLogin()) {
+                        return true;
+                    }
+                    break;
+                case "2":
+                    if (performRegister()) {
+                        return true;
+                    }
+                    break;
+                case "3":
+                    return false;
+                default:
+                    consoleView.println("Invalid choice. Please enter 1, 2, or 3.");
+            }
+        }
+        return isAuthenticated;
+    }
+    
+    /**
+     * Perform user login
+     */
+    private boolean performLogin() {
+        consoleView.print("Username: ");
+        Optional<String> username = StdInSource.INSTANCE.nextLine();
+        if (username.isEmpty()) return false;
+        
+        consoleView.print("Password: ");
+        Optional<String> password = StdInSource.INSTANCE.nextLine();
+        if (password.isEmpty()) return false;
+        
+        return authenticateWithServer("login", username.get().trim(), password.get().trim());
+    }
+    
+    /**
+     * Perform user registration
+     */
+    private boolean performRegister() {
+        consoleView.print("Choose username: ");
+        Optional<String> username = StdInSource.INSTANCE.nextLine();
+        if (username.isEmpty()) return false;
+        
+        consoleView.print("Choose password: ");
+        Optional<String> password = StdInSource.INSTANCE.nextLine();
+        if (password.isEmpty()) return false;
+        
+        return authenticateWithServer("register", username.get().trim(), password.get().trim());
+    }
+    
+    /**
+     * Authenticate with server using login or register
+     */
+    private boolean authenticateWithServer(String command, String username, String password) {
+        try {
+            Request request = new Request(command, new String[]{username, password}, username, password);
+            Response response = networkClient.sendRequestWithRetry(request, 3, 1000);
+            
+            if (response.isSuccess()) {
+                currentUsername = username;
+                currentPassword = password;
+                isAuthenticated = true;
+                consoleView.println(response.getMessage());
+                consoleView.println("Authentication successful! You can now use all commands.");
+                return true;
+            } else {
+                consoleView.println("Authentication failed: " + response.getMessage());
+                return false;
+            }
+        } catch (IOException e) {
+            consoleView.println("Communication error during authentication: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Logs out the current user
+     */
+    private void logout() {
+        if (isAuthenticated) {
+            currentUsername = null;
+            currentPassword = null;
+            isAuthenticated = false;
+            consoleView.println("You have been logged out successfully.");
+            consoleView.println("Use 'login <username> <password>' to login again.");
+        } else {
+            consoleView.println("You are not currently logged in.");
+        }
     }
 }

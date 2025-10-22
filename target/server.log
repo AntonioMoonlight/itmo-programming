@@ -1,28 +1,61 @@
-2025-10-10 02:01:16.493 [main] INFO  server.ServerMain - Collection loaded with 0 items
-2025-10-10 02:01:16.507 [main] INFO  server.ServerMain - Starting server on port 8080
-2025-10-10 02:01:16.507 [main] INFO  server.network.Server - Starting server on port 8080
-2025-10-10 02:01:16.727 [main] INFO  server.network.Server - Server started successfully on port 8080
-2025-10-10 02:01:47.493 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64498
-2025-10-10 02:01:52.334 [main] INFO  server.network.Server - Received request: head from /127.0.0.1:64498
-2025-10-10 02:01:52.351 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:01:54.073 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64498
-2025-10-10 02:01:54.073 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:32.888 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:64498
-2025-10-10 02:02:32.895 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:35.449 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64498
-2025-10-10 02:02:35.449 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:46.983 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:64498
-2025-10-10 02:02:46.999 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:48.490 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64498
-2025-10-10 02:02:48.490 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:50.399 [main] INFO  server.network.Server - Received request: head from /127.0.0.1:64498
-2025-10-10 02:02:50.402 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:02:58.890 [main] INFO  server.network.Server - Received request: filter_less_than_genre from /127.0.0.1:64498
-2025-10-10 02:02:58.893 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64498
-2025-10-10 02:03:14.466 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64498]: Client disconnected
-2025-10-10 02:03:14.466 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64498
-2025-10-10 02:03:16.565 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64501
-2025-10-10 02:03:18.365 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64501
-2025-10-10 02:03:18.381 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64501
-2025-10-10 02:03:20.599 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64501]: Client disconnected
-2025-10-10 02:03:20.601 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64501
+2025-10-22 16:43:31.617 [main] INFO  server.database.DatabaseConnection - Connected to PostgreSQL database successfully at jdbc:postgresql://localhost:5432/postgres
+2025-10-22 16:43:31.646 [main] INFO  server.database.DatabaseConnection - Database tables initialized successfully
+2025-10-22 16:43:31.647 [main] INFO  server.ServerMain - Database connection established successfully
+2025-10-22 16:43:31.692 [main] INFO  server.database.MusicBandDAO - Loaded 1 MusicBands from database
+2025-10-22 16:43:31.713 [main] INFO  server.CollectionManager - Initialized collection with 1 bands
+2025-10-22 16:43:31.715 [main] INFO  server.ServerMain - Collection loaded with 1 items from database
+2025-10-22 16:43:31.717 [main] INFO  server.ServerMain - Collection init: Id 3: Validation succeeded.
+2025-10-22 16:43:31.717 [main] INFO  server.ServerMain - Starting server on port 8080
+2025-10-22 16:43:31.724 [main] INFO  server.network.Server - Starting server on port 8080
+2025-10-22 16:43:31.915 [main] INFO  server.network.Server - Server started successfully on port 8080
+2025-10-22 16:43:36.580 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64415
+2025-10-22 16:43:41.904 [main] INFO  server.network.Server - Received request: login from /127.0.0.1:64415
+2025-10-22 16:43:41.914 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:43:41.918 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:43:45.308 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:64415
+2025-10-22 16:43:45.308 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:43:45.333 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:43:48.658 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64415
+2025-10-22 16:43:48.661 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:43:48.679 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:44:17.736 [main] INFO  server.network.Server - New client connected: /127.0.0.1:64418
+2025-10-22 16:44:22.515 [main] INFO  server.network.Server - Received request: login from /127.0.0.1:64418
+2025-10-22 16:44:22.523 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:44:22.523 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:44:24.526 [main] INFO  server.network.Server - Received request: help from /127.0.0.1:64418
+2025-10-22 16:44:24.530 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:44:24.532 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:44:26.691 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64418
+2025-10-22 16:44:26.691 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:44:26.691 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:44:30.553 [main] INFO  server.network.Server - Received request: remove_by_id from /127.0.0.1:64418
+2025-10-22 16:44:30.554 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:44:30.556 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:44:38.833 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64418
+2025-10-22 16:44:38.833 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:44:38.837 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:44:46.222 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64415
+2025-10-22 16:44:46.222 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:44:46.224 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:44:56.699 [main] INFO  server.network.Server - Received request: update_by_id from /127.0.0.1:64415
+2025-10-22 16:44:56.699 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:44:56.714 [main] INFO  server.database.MusicBandDAO - MusicBand with ID 3 updated successfully
+2025-10-22 16:44:56.718 [main] INFO  server.CollectionManager - Updated MusicBand with ID 3 for user 'antonio'
+2025-10-22 16:44:56.720 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:44:58.781 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64415
+2025-10-22 16:44:58.781 [main] INFO  server.database.UserDAO - User 'antonio' authenticated successfully
+2025-10-22 16:44:58.781 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64415
+2025-10-22 16:45:15.578 [main] INFO  server.network.Server - Received request: add from /127.0.0.1:64418
+2025-10-22 16:45:15.578 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:45:15.593 [main] INFO  server.database.MusicBandDAO - MusicBand 'moonlight' saved with ID 4
+2025-10-22 16:45:15.602 [main] INFO  server.CollectionManager - Added MusicBand 'moonlight' with ID 4 to memory collection
+2025-10-22 16:45:15.602 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:45:16.856 [main] INFO  server.network.Server - Received request: show from /127.0.0.1:64418
+2025-10-22 16:45:16.856 [main] INFO  server.database.UserDAO - User 'moon' authenticated successfully
+2025-10-22 16:45:16.856 [main] INFO  server.network.Server - Response sent to /127.0.0.1:64418
+2025-10-22 16:47:14.424 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64418]: Client disconnected
+2025-10-22 16:47:14.424 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64418
+2025-10-22 16:47:17.840 [main] WARN  server.network.Server - Error reading from client java.nio.channels.SocketChannel[connected local=/127.0.0.1:8080 remote=/127.0.0.1:64415]: Client disconnected
+2025-10-22 16:47:17.840 [main] INFO  server.network.Server - Closing connection to client: /127.0.0.1:64415
+2025-10-22 16:47:21.192 [Thread-0] INFO  server.ServerMain - Shutting down server...
+2025-10-22 16:47:21.192 [Thread-0] INFO  server.network.Server - Stopping server...

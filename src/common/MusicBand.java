@@ -20,6 +20,20 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
     private final Date establishmentDate; //Поле может быть null
     private final MusicGenre genre; //Поле не может быть null
     private final Label label; //Поле не может быть null
+    private final String ownerUsername;
+
+    public MusicBand(int id, String name, Coordinates coordinates, LocalDateTime creationDate, int numberOfParticipants,
+                     Date establishmentDate, MusicGenre genre, Label label, String ownerUsername) {
+        this.id = id;
+        this.name = name;
+        this.coordinates = coordinates;
+        this.creationDate = creationDate;
+        this.numberOfParticipants = numberOfParticipants;
+        this.establishmentDate = establishmentDate;
+        this.genre = genre;
+        this.label = label;
+        this.ownerUsername = ownerUsername;
+    }
 
     public MusicBand(int id, String name, Coordinates coordinates, LocalDateTime creationDate, int numberOfParticipants,
                      Date establishmentDate, MusicGenre genre, Label label) {
@@ -31,6 +45,7 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
         this.establishmentDate = establishmentDate;
         this.genre = genre;
         this.label = label;
+        this.ownerUsername = null;
     }
 
     public MusicBand(MusicBand other) {
@@ -42,6 +57,7 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
         this.establishmentDate = other.establishmentDate;
         this.genre = other.genre;
         this.label = other.label;
+        this.ownerUsername = other.ownerUsername;
     }
 
     public int getId() {
@@ -72,6 +88,18 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
         return label;
     }
 
+    public String getOwnerUsername() {
+        return ownerUsername;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Date getEstablishmentDate() {
+        return establishmentDate;
+    }
+
     @Override
     public int compareTo(MusicBand other) {
         return Comparator.comparing(MusicBand::getNumberOfParticipants)
@@ -91,12 +119,13 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
                 Objects.equals(creationDate, musicBand.creationDate) &&
                 Objects.equals(establishmentDate, musicBand.establishmentDate) &&
                 genre == musicBand.genre &&
-                Objects.equals(label, musicBand.label);
+                Objects.equals(label, musicBand.label) &&
+                Objects.equals(ownerUsername, musicBand.ownerUsername);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, coordinates, creationDate, numberOfParticipants, establishmentDate, genre, label);
+        return Objects.hash(id, name, coordinates, creationDate, numberOfParticipants, establishmentDate, genre, label, ownerUsername);
     }
 
     @Override
@@ -107,7 +136,7 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
                 : "-";
 
         return String.format(
-                "| %-4d | %-20s | %-15s | %-20s | %-5d | %-12s | %-10s | %-20s |",
+                "| %-4d | %-20s | %-15s | %-20s | %-5d | %-12s | %-10s | %-20s | %-12s |",
                 id,
                 name,
                 coordinates,
@@ -115,7 +144,8 @@ public class MusicBand implements Comparable<MusicBand>, Serializable {
                 numberOfParticipants,
                 estab,
                 genre,
-                label
+                label,
+                ownerUsername != null ? ownerUsername : "unknown"
         );
     }
 
