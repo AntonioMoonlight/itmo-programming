@@ -8,6 +8,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 public class CollectionManager {
@@ -15,6 +16,7 @@ public class CollectionManager {
     private final ArrayDeque<MusicBand> deque = new ArrayDeque<>();
     private final MusicBandDAO musicBandDAO;
     private LocalDateTime initDate;
+    private final ReentrantLock collectionLock = new ReentrantLock();
 
     public CollectionManager(MusicBandDAO musicBandDAO) {
         this.musicBandDAO = musicBandDAO;
@@ -29,12 +31,15 @@ public class CollectionManager {
             return;
         }
         
-        int removedFromDB = musicBandDAO.removeAllByOwner(username);
-        
-        boolean removedFromMemory = deque.removeIf(band -> band.getOwnerUsername().equals(username));
-        
-        if (removedFromMemory) {
-            sort();
+        collectionLock.lock();
+        try {
+            boolean removedFromMemory = deque.removeIf(band -> band.getOwnerUsername().equals(username));
+            
+            if (removedFromMemory) {
+                sort();
+            }
+        } finally {
+            collectionLock.unlock();
         }
     }
 
@@ -73,6 +78,7 @@ public class CollectionManager {
         Collection<MusicBand> bandsFromDB = musicBandDAO.loadAllMusicBands();
         return init(bandsFromDB);
     }
+
     public String add(MusicBand band) {
         if (band == null) {
             logger.warn("Attempted to add null MusicBand");
@@ -84,15 +90,20 @@ public class CollectionManager {
             return "Invalid band data: " + validation.getMessage();
         }
         
-
         boolean saved = musicBandDAO.saveMusicBand(band);
         if (!saved) {
             logger.error("Failed to save MusicBand '{}' to database", band.getName());
             return "Failed to save to database - " + validation.getMessage();
         }
         
-        deque.addLast(band);
-        sort();
+        collectionLock.lock();
+        try {
+            deque.addLast(band);
+            sort();
+        } finally {
+            collectionLock.unlock();
+        }
+        
         logger.info("Added MusicBand '{}' with ID {} to collection", band.getName(), band.getId());
         
         return "Added MusicBand '" + band.getName() + "' with ID " + band.getId();
@@ -110,45 +121,50 @@ public class CollectionManager {
             return false;
         }
         
-        // Check ownership before removal
-        Optional<MusicBand> bandToRemove = deque.stream()
-                .filter(band -> band.getId() == id && band.getOwnerUsername().equals(username))
-                .findFirst();
-        
-        if (bandToRemove.isEmpty()) {
-            logger.info("Attempted to remove non-existent or unauthorized MusicBand with ID {} by user '{}'", id, username);
-            return false;
+        collectionLock.lock();
+        try {
+            Optional<MusicBand> bandToRemove = deque.stream()
+                    .filter(band -> band.getId() == id && band.getOwnerUsername().equals(username))
+                    .findFirst();
+            
+            if (bandToRemove.isEmpty()) {
+                logger.info("Attempted to remove non-existent or unauthorized MusicBand with ID {} by user '{}'", id, username);
+                return false;
+            }
+        } finally {
+            collectionLock.unlock();
         }
         
-        // Database operation first - more reliable source of truth
         boolean removedFromDB = musicBandDAO.removeMusicBand(id, username);
         if (!removedFromDB) {
             logger.error("Failed to remove MusicBand with ID {} from database for user '{}'", id, username);
             return false;
         }
         
-        // Update memory collection only after successful database removal
-        boolean removedFromMemory = deque.removeIf(band -> band.getId() == id);
-        if (removedFromMemory) {
-            sort();
-            logger.info("Removed MusicBand with ID {} for user '{}'", id, username);
-        } else {
-            logger.warn("MusicBand with ID {} was removed from DB but not found in memory for user '{}'", id, username);
+        collectionLock.lock();
+        try {
+            boolean removedFromMemory = deque.removeIf(band -> band.getId() == id);
+            if (removedFromMemory) {
+                sort();
+                logger.info("Removed MusicBand with ID {} for user '{}'", id, username);
+            } else {
+                logger.warn("MusicBand with ID {} was removed from DB but not found in memory for user '{}'", id, username);
+            }
+        } finally {
+            collectionLock.unlock();
         }
         
-        return true; // Database removal succeeded, which is the source of truth
-    }
-
-    // Overloaded method for backward compatibility (admin operations)
-    public boolean removeById(int id) {
-        boolean removed = deque.removeIf(band -> band.getId() == id);
-        sort();
-        return removed;
+        return true;
     }
 
     public void remove(MusicBand band) {
-        deque.remove(band);
-        sort();
+        collectionLock.lock();
+        try {
+            deque.remove(band);
+            sort();
+        } finally {
+            collectionLock.unlock();
+        }
     }
 
     public boolean update(int id, MusicBand newBand, String username) {
@@ -157,65 +173,53 @@ public class CollectionManager {
             return false;
         }
         
-        // Validate new band data
         var validation = newBand.validate();
         if (!validation.isValid()) {
             logger.warn("Attempted to update with invalid MusicBand data: {}", validation.getMessage());
             return false;
         }
         
-        Optional<MusicBand> existingBand = deque.stream()
-                .filter(band -> band.getId() == id && band.getOwnerUsername().equals(username))
-                .findFirst();
-        
-        if (existingBand.isEmpty()) {
-            logger.info("Attempted to update non-existent or unauthorized MusicBand with ID {} by user '{}'", id, username);
-            return false;
+        collectionLock.lock();
+        try {
+            Optional<MusicBand> existingBand = deque.stream()
+                    .filter(band -> band.getId() == id && band.getOwnerUsername().equals(username))
+                    .findFirst();
+            
+            if (existingBand.isEmpty()) {
+                logger.info("Attempted to update non-existent or unauthorized MusicBand with ID {} by user '{}'", id, username);
+                return false;
+            }
+            
+            MusicBand updatedBand = new MusicBand(id, newBand.getName(), newBand.getCoordinates(),
+                    existingBand.get().getCreationDate(), newBand.getNumberOfParticipants(),
+                    newBand.getEstablishmentDate(), newBand.getGenre(), newBand.getLabel(), username);
+            
+            boolean updatedInDB = musicBandDAO.updateMusicBand(updatedBand);
+            if (!updatedInDB) {
+                logger.error("Failed to update MusicBand with ID {} in database for user '{}'", id, username);
+                return false;
+            }
+            
+            deque.removeIf(band -> band.getId() == id);
+            deque.addLast(updatedBand);
+            sort();
+            logger.info("Updated MusicBand with ID {} for user '{}'", id, username);
+            return true;
+        } finally {
+            collectionLock.unlock();
         }
-        
-        MusicBand updatedBand = new MusicBand(id, newBand.getName(), newBand.getCoordinates(),
-                existingBand.get().getCreationDate(), newBand.getNumberOfParticipants(),
-                newBand.getEstablishmentDate(), newBand.getGenre(), newBand.getLabel(), username);
-        
-        boolean updatedInDB = musicBandDAO.updateMusicBand(updatedBand);
-        if (!updatedInDB) {
-            logger.error("Failed to update MusicBand with ID {} in database for user '{}'", id, username);
-            return false;
-        }
-        
-        deque.removeIf(band -> band.getId() == id);
-        deque.addLast(updatedBand);
-        sort();
-        logger.info("Updated MusicBand with ID {} for user '{}'", id, username);
-        return true;
     }
 
-    // Overloaded method for backward compatibility
-    public void update(int id, MusicBand newBand) {
-        MusicBand copy = new MusicBand(id, newBand.getName(), newBand.getCoordinates(),
-                LocalDateTime.now(), newBand.getNumberOfParticipants(),
-                newBand.getEstablishmentDate(), newBand.getGenre(), newBand.getLabel(), 
-                newBand.getOwnerUsername());
-        
-        boolean found = deque.stream()
-                .filter(band -> band.getId() == id)
-                .findFirst()
-                .map(band -> {
-                    deque.remove(band);
-                    deque.addLast(copy);
-                    return true;
-                })
-                .orElse(false);
-        
-        if (found) {
-            sort();
-        }
-    }
 
     public long countByLabel(String labelName) {
-        return deque.stream()
-                .filter(band -> band.getLabel().getName().equals(labelName))
-                .count();
+        collectionLock.lock();
+        try {
+            return deque.stream()
+                    .filter(band -> band.getLabel().getName().equals(labelName))
+                    .count();
+        } finally {
+            collectionLock.unlock();
+        }
     }
 
     public int sumOfNumberOfParticipants() {
@@ -242,30 +246,30 @@ public class CollectionManager {
     }
 
     public long removeLower(MusicBand reference, String username) {
-        long removedCount = deque.stream()
-                .filter(band -> band.getOwnerUsername().equals(username))
-                .filter(band -> band.compareTo(reference) < 0)
-                .count();
-        
-        deque.removeIf(band -> band.getOwnerUsername().equals(username) && band.compareTo(reference) < 0);
-        
-        sort();
-        return removedCount;
+        collectionLock.lock();
+        try {
+            long removedCount = deque.stream()
+                    .filter(band -> band.getOwnerUsername().equals(username))
+                    .filter(band -> band.compareTo(reference) < 0)
+                    .count();
+            
+            deque.removeIf(band -> band.getOwnerUsername().equals(username) && band.compareTo(reference) < 0);
+            
+            sort();
+            return removedCount;
+        } finally {
+            collectionLock.unlock();
+        }
     }
 
-    // Overloaded method for backward compatibility
-    public long removeLower(MusicBand reference) {
-        long removedCount = deque.stream()
-                .filter(band -> band.compareTo(reference) < 0)
-                .count();
-        
-        deque.removeIf(band -> band.compareTo(reference) < 0);
-        sort();
-        return removedCount;
-    }
-
+    
     public ArrayDeque<MusicBand> getDeque() {
-        return deque;
+        collectionLock.lock();
+        try {
+            return new ArrayDeque<>(deque);
+        } finally {
+            collectionLock.unlock();
+        }
     }
 
     public LocalDateTime getInitDate() {
@@ -276,8 +280,13 @@ public class CollectionManager {
      * Checks if a user owns a specific MusicBand
      */
     public boolean userOwns(int id, String username) {
-        return deque.stream()
-                .anyMatch(band -> band.getId() == id && band.getOwnerUsername().equals(username));
+        collectionLock.lock();
+        try {
+            return deque.stream()
+                    .anyMatch(band -> band.getId() == id && band.getOwnerUsername().equals(username));
+        } finally {
+            collectionLock.unlock();
+        }
     }
 
     /**

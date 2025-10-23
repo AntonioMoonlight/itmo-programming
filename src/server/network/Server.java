@@ -13,21 +13,24 @@ import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
- * Handles client connections and processes requests in a single thread
+ * Handles client connections and processes requests in a multi-thread
  */
 public class Server {
     private static final Logger logger = LogManager.getLogger(Server.class);
     private static final int BUFFER_SIZE = 8192;
+    private static final int THREADPOOL_SIZE = 10;
     
     private final int port;
     private final RequestProcessor requestProcessor;
     
     private ServerSocketChannel serverChannel;
     private Selector selector;
-    private boolean running = false;
-    
+    private volatile boolean running = false;
+    private ExecutorService readThreadPool;
 
     private final Map<SocketChannel, ClientHandler> clients = new HashMap<>();
 
@@ -43,6 +46,8 @@ public class Server {
 
     public void start() throws IOException {
         logger.info("Starting server on port {}", port);
+        
+        readThreadPool = Executors.newFixedThreadPool(THREADPOOL_SIZE);
         
         selector = Selector.open();
         serverChannel = ServerSocketChannel.open();
@@ -118,44 +123,64 @@ public class Server {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
         
-        try {
-            Request request = clientHandler.readRequest();
-            if (request != null) {
-                logger.info("Received request: {} from {}", request.getCommandName(), 
-                           clientChannel.getRemoteAddress());
-                
-                Response response = requestProcessor.processRequest(request);
-                clientHandler.queueResponse(response);
-                
-                key.interestOps(SelectionKey.OP_WRITE);
-            }
-        } catch (IOException e) {
-            logger.warn("Error reading from client {}: {}", clientChannel, e.getMessage());
-            closeClient(clientChannel, key);
-        } catch (ClassNotFoundException e) {
-            logger.error("Error deserializing request from client {}", clientChannel, e);
+        readThreadPool.submit(() -> {
+            try {
+                Request request = clientHandler.readRequest();
+                if (request != null) {
+                    logger.info("Received request: {} from {}", request.getCommandName(), 
+                               clientChannel.getRemoteAddress());
+                    
+                    Thread processThread = new Thread(() -> {
+                        Response response = requestProcessor.processRequest(request);
+                        clientHandler.queueResponse(response);
+                        
+                        Thread responseThread = new Thread(() -> {
+                            synchronized (key) {
+                                key.interestOps(SelectionKey.OP_WRITE);
+                                selector.wakeup();
+                            }
+                        });
+                        responseThread.start();
+                    });
+                    processThread.start();
+                }
+            } catch (IOException e) {
+                logger.warn("Error reading from client {}: {}", clientChannel, e.getMessage());
+                closeClient(clientChannel, key);
+            } catch (ClassNotFoundException e) {
+                logger.error("Error deserializing request from client {}", clientChannel, e);
 
-            Response errorResponse = new Response(false, "Invalid request format");
-            clientHandler.queueResponse(errorResponse);
-            key.interestOps(SelectionKey.OP_WRITE);
-        }
+                Response errorResponse = new Response(false, "Invalid request format");
+                clientHandler.queueResponse(errorResponse);
+                synchronized (key) {
+                    key.interestOps(SelectionKey.OP_WRITE);
+                    selector.wakeup();
+                }
+            }
+        });
     }
 
     private void handleWrite(SelectionKey key) {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
         
-        try {
-            boolean writeComplete = clientHandler.writeResponse();
-            if (writeComplete) {
-                logger.info("Response sent to {}", clientChannel.getRemoteAddress());
-
-                key.interestOps(SelectionKey.OP_READ);
+        Thread writeThread = new Thread(() -> {
+            try {
+                boolean writeComplete = clientHandler.writeResponse();
+                if (writeComplete) {
+                    logger.info("Response sent to {}", clientChannel.getRemoteAddress());
+                    
+                    synchronized (key) {
+                        key.interestOps(SelectionKey.OP_READ);
+                        selector.wakeup();
+                    }
+                }
+            } catch (IOException e) {
+                logger.warn("Error writing to client {}: {}", clientChannel, e.getMessage());
+                closeClient(clientChannel, key);
             }
-        } catch (IOException e) {
-            logger.warn("Error writing to client {}: {}", clientChannel, e.getMessage());
-            closeClient(clientChannel, key);
-        }
+        });
+        writeThread.start();
     }
 
     private void closeClient(SocketChannel clientChannel, SelectionKey key) {
@@ -174,6 +199,19 @@ public class Server {
         running = false;
         
         try {
+            if (readThreadPool != null) {
+                readThreadPool.shutdown();
+                try {
+                    if (!readThreadPool.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                        logger.warn("Thread pool did not terminate gracefully, forcing shutdown");
+                        readThreadPool.shutdownNow();
+                    }
+                } catch (InterruptedException e) {
+                    logger.warn("Interrupted while waiting for thread pool shutdown");
+                    readThreadPool.shutdownNow();
+                    Thread.currentThread().interrupt();
+                }
+            }
 
             for (SocketChannel client : new ArrayList<>(clients.keySet())) {
                 client.close();
@@ -219,24 +257,20 @@ public class Server {
 
             readBuffer.flip();
             
-            // First, read the length of the serialized object
             if (expectedLength == -1 && readBuffer.remaining() >= 4) {
                 expectedLength = readBuffer.getInt();
                 pendingData = new byte[expectedLength];
             }
             
-            // Then read the actual data
             if (expectedLength > 0 && pendingData != null) {
                 int remaining = Math.min(readBuffer.remaining(), expectedLength - (pendingData.length - expectedLength));
                 readBuffer.get(pendingData, pendingData.length - expectedLength, remaining);
                 expectedLength -= remaining;
                 
                 if (expectedLength == 0) {
-                    // Complete object received
                     try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(pendingData))) {
                         Request request = (Request) ois.readObject();
                         
-                        // Reset for next request
                         expectedLength = -1;
                         pendingData = null;
                         readBuffer.clear();
@@ -260,7 +294,6 @@ public class Server {
             }
 
             if (writeBuffer.position() == 0) {
-                // Serialize response
                 try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
                      ObjectOutputStream oos = new ObjectOutputStream(baos)) {
                     
@@ -268,7 +301,7 @@ public class Server {
                     oos.flush();
                     
                     byte[] data = baos.toByteArray();
-                    writeBuffer.putInt(data.length); // Length prefix
+                    writeBuffer.putInt(data.length); // prefix
                     writeBuffer.put(data);
                     writeBuffer.flip();
                 } catch (IOException e) {
@@ -284,7 +317,7 @@ public class Server {
                 return true;
             }
             
-            return false; // Write incomplete
+            return false;
         }
     }
 
