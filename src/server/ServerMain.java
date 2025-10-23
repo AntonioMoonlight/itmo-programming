@@ -10,6 +10,8 @@ import server.database.MusicBandDAO;
 import server.auth.AuthenticationService;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
@@ -31,10 +33,35 @@ public class ServerMain {
             }
         }
 
-        String dbUsername = System.getenv("DB_USER");
-        String dbPassword = System.getenv("DB_PASSWORD");
-        String dbHost = System.getenv("DB_HOST");
-        String dbName = System.getenv("DB_NAME");
+        String dbUsername = null;
+        String dbPassword = null;
+        String dbHost = null;
+        String dbName = null;
+        
+        try {
+            Path configPath = java.nio.file.Paths.get("dbconfig");
+            if (Files.exists(configPath)) {
+                List<String> lines = java.nio.file.Files.readAllLines(configPath);
+                if (lines.size() >= 4) {
+                    dbUsername = lines.get(0).trim();
+                    dbPassword = lines.get(1).trim();
+                    dbHost = lines.get(2).trim();
+                    dbName = lines.get(3).trim();
+                    logger.info("Database configuration loaded from dbconfig file");
+                } else {
+                    logger.warn("dbconfig file exists but doesn't have 4 lines");
+                }
+            } else {
+                logger.info("No dbconfig file found, will prompt for database credentials");
+            }
+        } catch (IOException e) {
+            logger.warn("Failed to read dbconfig file: {}", e.getMessage());
+        }
+        
+        if (dbUsername == null) dbUsername = System.getenv("DB_USER");
+        if (dbPassword == null) dbPassword = System.getenv("DB_PASSWORD");
+        if (dbHost == null) dbHost = System.getenv("DB_HOST");
+        if (dbName == null) dbName = System.getenv("DB_NAME");
         
         if (dbUsername == null || dbPassword == null || dbHost == null || dbName == null) {
             try (Scanner scanner = new Scanner(System.in)) {
