@@ -9,7 +9,6 @@ import java.util.Optional;
 
 /**
  * Manages user authentication for the client application
- * Handles login, registration, and authentication state
  */
 public class AuthenticationManager {
     private final Client networkClient;
@@ -72,9 +71,7 @@ public class AuthenticationManager {
         return isAuthenticated;
     }
 
-    /**
-     * Logout current user and return to authentication state
-     */
+
     public void logout() {
         currentUsername = null;
         currentPassword = null;
@@ -82,16 +79,10 @@ public class AuthenticationManager {
         consoleView.println("Logged out successfully. Use login or register commands to authenticate again.");
     }
 
-    /**
-     * Check if a command is an authentication command (login/register)
-     */
     public boolean isAuthCommand(String command) {
         return "login".equals(command) || "register".equals(command);
     }
 
-    /**
-     * Perform authentication with server
-     */
     private boolean performAuthentication(String action, String username, String password) {
         try {
             String[] args = {username, password};
@@ -126,9 +117,7 @@ public class AuthenticationManager {
         }
     }
 
-    /**
-     * Parse authentication command input
-     */
+
     private ParsedAuthCommand parseAuthCommand(String line) {
         if (line == null || line.trim().isEmpty()) {
             return new ParsedAuthCommand("", new String[0]);
@@ -142,29 +131,17 @@ public class AuthenticationManager {
         return new ParsedAuthCommand(commandName, args);
     }
 
-    /**
-     * Get current username (null if not authenticated)
-     */
     public String getCurrentUsername() {
         return currentUsername;
     }
 
-    /**
-     * Get current password (null if not authenticated)
-     */
     public String getCurrentPassword() {
         return currentPassword;
     }
 
-    /**
-     * Check if user is currently authenticated
-     */
     public boolean isAuthenticated() {
         return isAuthenticated;
     }
 
-    /**
-     * Record for parsed authentication commands
-     */
     private record ParsedAuthCommand(String name, String[] args) {}
 }

@@ -50,7 +50,6 @@ public class Help extends Command {
             output.append(header).append("\n");
             output.append(border).append("\n");
 
-            // Sort commands alphabetically for consistent output
             registry.values().stream()
                     .sorted((c1, c2) -> c1.getName().compareToIgnoreCase(c2.getName()))
                     .forEach(cmd -> {

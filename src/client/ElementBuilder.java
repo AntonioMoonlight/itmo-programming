@@ -71,7 +71,7 @@ public class ElementBuilder {
         MusicGenre genre = buildGenre();
 
         Label label = buildLabel();
-        // ID will be generated on server side, use temporary ID 0
+        // ID will be generated on server side, use temporary ID
         return new MusicBand(1,
                 name,
                 coordinates,

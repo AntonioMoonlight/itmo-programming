@@ -132,7 +132,7 @@ public class Client {
     }
 
     /**
-     * Sends request with automatic retry logic
+     * Sends request with automatic retry
      */
     public Response sendRequestWithRetry(Request request, int maxRetries, long retryDelayMs) throws IOException {
         IOException lastException = null;

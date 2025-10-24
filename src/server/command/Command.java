@@ -16,9 +16,7 @@ public abstract class Command {
 
     public abstract Response execute(String[] args) throws ElementBuilder.NoMoreInputException;
     
-    // New method for commands that need MusicBand data
     public Response execute(String[] args, MusicBand musicBand) throws ElementBuilder.NoMoreInputException {
-        // Default implementation delegates to the basic execute method
         return execute(args);
     }
     

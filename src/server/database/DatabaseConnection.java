@@ -27,51 +27,33 @@ public class DatabaseConnection {
         this.dbUrl = "jdbc:postgresql://" + host + ":5432/" + database;
     }
 
-    /**
-     * Establishes connection to the database and initializes schema
-     */
     public void connect() throws SQLException {
         connection = DatabaseConnectionManager.createConnection(
             extractHost(dbUrl), extractDatabase(dbUrl), username, password);
         logger.info("Connected to PostgreSQL database successfully at {}", dbUrl);
         
-        // Initialize database schema
         DatabaseConnectionManager.initializeSchema(connection);
     }
     
-    /**
-     * Extracts host from JDBC URL
-     */
     private String extractHost(String jdbcUrl) {
         String[] parts = jdbcUrl.split("//")[1].split(":");
         return parts[0];
     }
     
-    /**
-     * Extracts database name from JDBC URL
-     */
     private String extractDatabase(String jdbcUrl) {
         return jdbcUrl.substring(jdbcUrl.lastIndexOf("/") + 1);
     }
 
-    /**
-     * Returns the database connection
-     */
+ 
     public Connection getConnection() {
         return connection;
     }
 
-    /**
-     * Closes the database connection
-     */
     public void close() {
         DatabaseConnectionManager.closeConnection(connection);
         connection = null;
     }
 
-    /**
-     * Checks if connection is valid
-     */
     public boolean isConnected() {
         return DatabaseConnectionManager.testConnection(connection);
     }

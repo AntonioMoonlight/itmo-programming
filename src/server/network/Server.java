@@ -129,22 +129,11 @@ public class Server {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
         
-        // Check if channel is still valid before submitting to thread pool
-        if (!key.isValid() || !clientChannel.isOpen()) {
-            return;
-        }
-        
-        // Prevent multiple read operations on the same channel
-        if (!readingChannels.add(clientChannel)) {
-            return; // Already being read by another thread
-        }
+        if (!key.isValid() || !clientChannel.isOpen()) return;
+        if (!readingChannels.add(clientChannel)) return;
         
         readThreadPool.submit(() -> {
-            try {
-                if (!key.isValid() || !clientChannel.isOpen()) {
-                    return;
-                }
-                
+            try {                
                 Request request = clientHandler.readRequest();
                 if (request != null) {
                     String clientAddress = getClientAddress(clientChannel);
@@ -168,7 +157,6 @@ public class Server {
                     }
                 }
             } finally {
-                // Always remove from reading set when done
                 readingChannels.remove(clientChannel);
             }
         });
@@ -194,9 +182,8 @@ public class Server {
     }
 
     private synchronized void closeClient(SocketChannel clientChannel, SelectionKey key) {
-        // Check if already closed
         if (!clients.containsKey(clientChannel)) {
-            return; // Already closed by another thread
+            return;
         }
         
         try {
@@ -204,7 +191,6 @@ public class Server {
             try {
                 remoteAddress = clientChannel.getRemoteAddress().toString();
             } catch (IOException e) {
-                // Channel already closed, that's fine
             }
             
             logger.info("Closing connection to client: {}", remoteAddress);
@@ -328,7 +314,7 @@ public class Server {
          */
         public synchronized void startProcessing() throws InterruptedException {
             while (isProcessing) {
-                wait(); // Wait until processing is finished
+                wait();
             }
             isProcessing = true;
         }

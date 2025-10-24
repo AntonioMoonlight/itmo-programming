@@ -22,7 +22,6 @@ public class ServerMain {
 
     public static void main(String[] args) {
         int port = DEFAULT_PORT;
-        
         if (args.length > 0) {
             try {
                 port = Integer.parseInt(args[0]);
@@ -57,11 +56,6 @@ public class ServerMain {
         } catch (IOException e) {
             logger.warn("Failed to read dbconfig file: {}", e.getMessage());
         }
-        
-        if (dbUsername == null) dbUsername = System.getenv("DB_USER");
-        if (dbPassword == null) dbPassword = System.getenv("DB_PASSWORD");
-        if (dbHost == null) dbHost = System.getenv("DB_HOST");
-        if (dbName == null) dbName = System.getenv("DB_NAME");
         
         if (dbUsername == null || dbPassword == null || dbHost == null || dbName == null) {
             try (Scanner scanner = new Scanner(System.in)) {
@@ -113,10 +107,6 @@ public class ServerMain {
                 List<String> messages = collectionManager.initFromDatabase();
                 logger.info("Collection loaded with {} items from database", collectionManager.getDeque().size());
                 messages.forEach(msg -> logger.debug("Collection init: {}", msg));
-                
-                if (collectionManager.getDeque().isEmpty()) {
-                    logger.info("Collection is empty - ready for new data");
-                }
             } catch (Exception e) {
                 logger.error("Failed to load collection from database", e);
                 throw new RuntimeException("Database initialization failed", e);
@@ -154,11 +144,9 @@ public class ServerMain {
     private static void registerCommands(CommandManager commandManager, CollectionManager collectionManager,
                                        AuthenticationService authService) {
         
-        // Authentication commands
         commandManager.register(new Login(authService));
         commandManager.register(new Register(authService));
         
-        // Regular commands
         commandManager.register(new Help(commandManager));
         commandManager.register(new History(commandManager));
         commandManager.register(new Show(collectionManager));

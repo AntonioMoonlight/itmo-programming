@@ -234,7 +234,7 @@ public class MusicBandDAO {
     }
 
     /**
-     * Gets the next available ID (for ID generation)
+     * Gets the next available ID
      */
     public int getNextId() {
         String sql = "SELECT nextval('music_bands_id_seq')";
@@ -250,6 +250,4 @@ public class MusicBandDAO {
         }
         return 1;
     }
-
-
 }

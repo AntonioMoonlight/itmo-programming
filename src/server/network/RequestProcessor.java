@@ -38,29 +38,24 @@ public class RequestProcessor {
                 return new Response(false, "Authentication required. Please provide username and password.");
             }
 
-            // Check if this is an authentication command
             boolean isAuthCommand = "login".equals(commandName) || "register".equals(commandName);
             
             if (isAuthCommand) {
-                // Handle authentication commands
                 Command command = commandManager.getRegistry().get(commandName);
                 
                 if (command == null) {
                     return new Response(false, "Unknown command: " + commandName);
                 }
 
-                // For auth commands, pass username and password as arguments
                 String[] args = {username, password};
                 Response response = command.validateAndExecute(args, null);
                 
-                // Set authentication context only if login was successful
                 if (response.isSuccess() && "login".equals(commandName)) {
                     AuthContext.setCurrentUser(username);
                 }
                 
                 return response;
             } else {
-                // For regular commands, require authentication
                 boolean isAuthenticated = authService.authenticateUser(username, password);
                 
                 if (!isAuthenticated) {
@@ -98,7 +93,7 @@ public class RequestProcessor {
             }
             
             if (response.isSuccess()) {
-                commandManager.getHistory().addFirst(command.getName());
+                commandManager.getHistory().add(command.getName());
             }
 
             logger.debug("Request processed successfully: {}", request.getCommandName());

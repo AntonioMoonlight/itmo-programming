@@ -276,9 +276,7 @@ public class CollectionManager {
         return initDate;
     }
 
-    /**
-     * Checks if a user owns a specific MusicBand
-     */
+
     public boolean userOwns(int id, String username) {
         collectionLock.lock();
         try {
@@ -289,9 +287,7 @@ public class CollectionManager {
         }
     }
 
-    /**
-     * Gets all bands owned by a specific user
-     */
+
     public List<MusicBand> getUserBands(String username) {
         return deque.stream()
                 .filter(band -> band.getOwnerUsername().equals(username))

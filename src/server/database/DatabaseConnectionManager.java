@@ -22,7 +22,6 @@ public class DatabaseConnectionManager {
         logger.info("Initializing database schema...");
         
         try (Statement stmt = connection.createStatement()) {
-            // Create users table
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS users (
                     username VARCHAR(255) PRIMARY KEY,
@@ -47,7 +46,6 @@ public class DatabaseConnectionManager {
                 )
             """);
 
-            // Add label_bands column if it doesn't exist (migration for existing databases)
             stmt.executeUpdate("""
                 ALTER TABLE music_bands 
                 ADD COLUMN IF NOT EXISTS label_bands INTEGER
@@ -70,7 +68,7 @@ public class DatabaseConnectionManager {
     }
 
     /**
-     * Creates a new database connection with proper configuration
+     * Creates a new database connection 
      */
     public static Connection createConnection(String host, String database, String username, String password) 
             throws SQLException {

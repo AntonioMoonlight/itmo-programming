@@ -145,7 +145,8 @@ public class NetworkAppController {
                     
                     String scriptContent = readScriptWithNested(fileName);
                     
-                    request = new Request(parsedCommand.name(), parsedCommand.args(), scriptContent, authManager.getCurrentUsername(), authManager.getCurrentPassword());
+                    request = new Request(parsedCommand.name(), parsedCommand.args(), scriptContent,
+                     authManager.getCurrentUsername(), authManager.getCurrentPassword());
                     
                 } catch (Exception e) {
                     consoleView.println("Error reading script file: " + e.getMessage());
@@ -156,7 +157,8 @@ public class NetworkAppController {
                 
             } else if (needsObjectData(parsedCommand.name())) {
                 if ("update_by_id".equals(parsedCommand.name())) {
-                    Request permissionCheckRequest = new Request(parsedCommand.name(), parsedCommand.args(), authManager.getCurrentUsername(), authManager.getCurrentPassword());
+                    Request permissionCheckRequest = new Request(parsedCommand.name(), parsedCommand.args(),
+                     authManager.getCurrentUsername(), authManager.getCurrentPassword());
                     Response permissionResponse = networkClient.sendRequestWithRetry(permissionCheckRequest, 3, 1000);
                     
                     if (!permissionResponse.isSuccess()) {
@@ -166,17 +168,20 @@ public class NetworkAppController {
                     
                     if ("PERMISSION_GRANTED".equals(permissionResponse.getMessage())) {
                         MusicBand musicBand = elementBuilder.buildMusicBand();
-                        request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand, authManager.getCurrentUsername(), authManager.getCurrentPassword());
+                        request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand,
+                         authManager.getCurrentUsername(), authManager.getCurrentPassword());
                     } else {
                         handleResponse(permissionResponse, parsedCommand.name());
                         return;
                     }
                 } else {
                     MusicBand musicBand = elementBuilder.buildMusicBand();
-                    request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand, authManager.getCurrentUsername(), authManager.getCurrentPassword());
+                    request = new Request(parsedCommand.name(), parsedCommand.args(), musicBand,
+                     authManager.getCurrentUsername(), authManager.getCurrentPassword());
                 }
             } else {
-                request = new Request(parsedCommand.name(), parsedCommand.args(), authManager.getCurrentUsername(), authManager.getCurrentPassword());
+                request = new Request(parsedCommand.name(), parsedCommand.args(),
+                 authManager.getCurrentUsername(), authManager.getCurrentPassword());
             }
             
             Response response = networkClient.sendRequestWithRetry(request, 3, 1000);
@@ -240,7 +245,6 @@ public class NetworkAppController {
 
     /**
      * Recursively reads a script file and resolves all nested execute_script commands
-     * by replacing them with the content of the referenced script files
      */
     private String readScriptWithNested(String fileName) throws Exception {
         if (isScriptActive(fileName)) {
@@ -297,9 +301,6 @@ public class NetworkAppController {
         activeScripts.remove(fileName);
     }
      
-    /**
-     * Logs out the current user
-     */
     private void logout() {
         if (authManager.isAuthenticated()) {
             authManager.logout();

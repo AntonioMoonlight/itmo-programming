@@ -22,7 +22,6 @@ public class Show extends Command {
             return new Response(true, "Collection is empty.");
         }
         
-        // Sort collection by coordinates (x, then y) as required
         List<MusicBand> sortedCollection = collectionManager.getDeque().stream()
             .sorted(Comparator.comparingDouble(
                     (MusicBand b) -> b.getCoordinates().getX())
