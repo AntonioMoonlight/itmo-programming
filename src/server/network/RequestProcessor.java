@@ -34,39 +34,42 @@ public class RequestProcessor {
             String username = request.getUsername();
             String password = request.getPassword();
             
-            // All requests must have authentication credentials
             if (username == null || password == null) {
                 return new Response(false, "Authentication required. Please provide username and password.");
             }
+
+            // Check if this is an authentication command
+            boolean isAuthCommand = "login".equals(commandName) || "register".equals(commandName);
             
-            // Try to authenticate the user
-            boolean isAuthenticated = authService.authenticateUser(username, password);
-            
-            // If authentication fails, try to register the user automatically
-            if (!isAuthenticated) {
-                logger.debug("Authentication failed for user '{}', attempting auto-registration", username);
-                boolean registered = authService.registerUser(username, password);
+            if (isAuthCommand) {
+                // Handle authentication commands
+                Command command = commandManager.getRegistry().get(commandName);
                 
-                if (registered) {
-                    logger.info("User '{}' auto-registered successfully", username);
-                    // After successful registration, authenticate
-                    isAuthenticated = authService.authenticateUser(username, password);
-                } else {
-                    logger.warn("Auto-registration failed for user '{}' - user may already exist with different password", username);
-                    return new Response(false, "Authentication failed. Invalid username or password.");
+                if (command == null) {
+                    return new Response(false, "Unknown command: " + commandName);
                 }
+
+                // For auth commands, pass username and password as arguments
+                String[] args = {username, password};
+                Response response = command.validateAndExecute(args, null);
+                
+                // Set authentication context only if login was successful
+                if (response.isSuccess() && "login".equals(commandName)) {
+                    AuthContext.setCurrentUser(username);
+                }
+                
+                return response;
+            } else {
+                // For regular commands, require authentication
+                boolean isAuthenticated = authService.authenticateUser(username, password);
+                
+                if (!isAuthenticated) {
+                    return new Response(false, "Authentication required. Please login first.");
+                }
+                
+                AuthContext.setCurrentUser(username);
             }
             
-            // Final authentication check
-            if (!isAuthenticated) {
-                return new Response(false, "Authentication failed after registration attempt.");
-            }
-            
-            // Set authenticated user context
-            AuthContext.setCurrentUser(username);
-            logger.debug("User '{}' authenticated successfully", username);
-            
-            // Process the actual command
             Command command = commandManager.getRegistry().get(commandName);
             
             if (command == null) {

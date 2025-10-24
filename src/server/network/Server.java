@@ -21,8 +21,12 @@ import java.util.concurrent.Executors;
  */
 public class Server {
     private static final Logger logger = LogManager.getLogger(Server.class);
+    
     private static final int BUFFER_SIZE = 8192;
     private static final int THREADPOOL_SIZE = 10;
+    private static final int SELECTOR_TIMEOUT_MS = 1000;
+    private static final int ERROR_RETRY_DELAY_MS = 100;
+    private static final int SHUTDOWN_TIMEOUT_SECONDS = 5;
     
     private final int port;
     private final RequestProcessor requestProcessor;
@@ -64,7 +68,7 @@ public class Server {
     private void run() {
         while (running) {
             try {
-                int readyChannels = selector.select(1000);
+                int readyChannels = selector.select(SELECTOR_TIMEOUT_MS);
                 
                 if (readyChannels == 0) {
                     continue;
@@ -93,7 +97,7 @@ public class Server {
                 logger.error("Error in server main loop", e);
                 if (running) {
                     try {
-                        Thread.sleep(100);
+                        Thread.sleep(ERROR_RETRY_DELAY_MS);
                     } catch (InterruptedException ie) {
                         Thread.currentThread().interrupt();
                         break;
@@ -108,7 +112,7 @@ public class Server {
         SocketChannel clientChannel = serverChannel.accept();
         
         if (clientChannel != null) {
-            logger.info("New client connected: {}", clientChannel.getRemoteAddress());
+            logger.info("New client connected: {}", getClientAddress(clientChannel));
             
             clientChannel.configureBlocking(false);
             SelectionKey clientKey = clientChannel.register(selector, SelectionKey.OP_READ);
@@ -126,22 +130,13 @@ public class Server {
         readThreadPool.submit(() -> {
             try {
                 Request request = clientHandler.readRequest();
-                if (request != null) {
-                    logger.info("Received request: {} from {}", request.getCommandName(), 
-                               clientChannel.getRemoteAddress());
+                if (request != null && !clientHandler.processingRequest) {
+                    clientHandler.processingRequest = true;
                     
-                    Thread processThread = new Thread(() -> {
-                        Response response = requestProcessor.processRequest(request);
-                        clientHandler.queueResponse(response);
-                        
-                        Thread responseThread = new Thread(() -> {
-                            synchronized (key) {
-                                key.interestOps(SelectionKey.OP_WRITE);
-                                selector.wakeup();
-                            }
-                        });
-                        responseThread.start();
-                    });
+                    String clientAddress = getClientAddress(clientChannel);
+                    logger.info("Received request: {} from {}", request.getCommandName(), clientAddress);
+                    
+                    Thread processThread = createRequestProcessingThread(request, clientHandler, key);
                     processThread.start();
                 }
             } catch (IOException e) {
@@ -153,8 +148,10 @@ public class Server {
                 Response errorResponse = new Response(false, "Invalid request format");
                 clientHandler.queueResponse(errorResponse);
                 synchronized (key) {
-                    key.interestOps(SelectionKey.OP_WRITE);
-                    selector.wakeup();
+                    if (clientHandler.writePending && key.isValid()) {
+                        key.interestOps(SelectionKey.OP_WRITE);
+                        selector.wakeup();
+                    }
                 }
             }
         });
@@ -164,31 +161,41 @@ public class Server {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
         
-        Thread writeThread = new Thread(() -> {
-            try {
-                boolean writeComplete = clientHandler.writeResponse();
-                if (writeComplete) {
-                    logger.info("Response sent to {}", clientChannel.getRemoteAddress());
-                    
-                    synchronized (key) {
-                        key.interestOps(SelectionKey.OP_READ);
-                        selector.wakeup();
-                    }
-                }
-            } catch (IOException e) {
-                logger.warn("Error writing to client {}: {}", clientChannel, e.getMessage());
-                closeClient(clientChannel, key);
-            }
-        });
+        if (!clientHandler.canStartWriting()) {
+            return;
+        }
+        
+        Thread writeThread = createResponseSendingThread(clientHandler, clientChannel, key);
         writeThread.start();
+    }
+
+    /**
+     * Safely gets client address for logging purposes
+     */
+    private String getClientAddress(SocketChannel clientChannel) {
+        try {
+            return clientChannel.getRemoteAddress().toString();
+        } catch (IOException e) {
+            return "unknown";
+        }
     }
 
     private void closeClient(SocketChannel clientChannel, SelectionKey key) {
         try {
-            logger.info("Closing connection to client: {}", clientChannel.getRemoteAddress());
+            String remoteAddress = "unknown";
+            try {
+                remoteAddress = clientChannel.getRemoteAddress().toString();
+            } catch (IOException e) {
+            }
+            
+            logger.info("Closing connection to client: {}", remoteAddress);
+            
             clients.remove(clientChannel);
             key.cancel();
-            clientChannel.close();
+            
+            if (clientChannel.isOpen()) {
+                clientChannel.close();
+            }
         } catch (IOException e) {
             logger.error("Error closing client connection", e);
         }
@@ -202,7 +209,7 @@ public class Server {
             if (readThreadPool != null) {
                 readThreadPool.shutdown();
                 try {
-                    if (!readThreadPool.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    if (!readThreadPool.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS,TimeUnit.SECONDS)) {
                         logger.warn("Thread pool did not terminate gracefully, forcing shutdown");
                         readThreadPool.shutdownNow();
                     }
@@ -240,6 +247,9 @@ public class Server {
         private byte[] pendingData = null;
         private int expectedLength = -1;
         private Response queuedResponse = null;
+        private volatile boolean processingRequest = false;
+        private volatile boolean writePending = false;
+        private volatile boolean isWriting = false;
 
         public ClientHandler(SocketChannel channel) {
             this.channel = channel;
@@ -284,11 +294,25 @@ public class Server {
             return null;
         }
 
-        public void queueResponse(Response response) {
-            this.queuedResponse = response;
+        public synchronized void queueResponse(Response response) {
+            if (this.queuedResponse == null && !writePending) {
+                this.queuedResponse = response;
+                writePending = true;
+            }
         }
-        // positive if successful, false if response is partial
-        public boolean writeResponse() throws IOException {
+        
+        /**
+         * Atomically check if we can start writing and mark as writing in progress
+         */
+        public synchronized boolean canStartWriting() {
+            if (writePending && queuedResponse != null && !isWriting) {
+                isWriting = true; // Mark as writing to prevent multiple threads
+                return true;
+            }
+            return false;
+        }
+        
+        public synchronized boolean writeResponse() throws IOException {
             if (queuedResponse == null) {
                 return true;
             }
@@ -314,11 +338,70 @@ public class Server {
             if (!writeBuffer.hasRemaining()) {
                 writeBuffer.clear();
                 queuedResponse = null;
+                writePending = false;
+                isWriting = false; // Reset writing flag
                 return true;
             }
             
             return false;
         }
+    }
+
+    /**
+     * Creates a request processing thread with proper naming and daemon status
+     */
+    private Thread createRequestProcessingThread(Request request, ClientHandler clientHandler, SelectionKey key) {
+        Thread thread = new Thread(() -> {
+            try {
+                Response response = requestProcessor.processRequest(request);
+                clientHandler.queueResponse(response);
+                
+                synchronized (key) {
+                    if (clientHandler.writePending && key.isValid()) {
+                        key.interestOps(SelectionKey.OP_WRITE);
+                        selector.wakeup();
+                    }
+                }
+            } finally {
+                clientHandler.processingRequest = false;
+            }
+        });
+        
+        thread.setDaemon(true);
+        return thread;
+    }
+    
+    /**
+     * Creates a response sending thread with proper naming and daemon status
+     */
+    private Thread createResponseSendingThread(ClientHandler clientHandler, SocketChannel clientChannel, SelectionKey key) {
+        Thread thread = new Thread(() -> {
+            try {
+                boolean writeComplete = clientHandler.writeResponse();
+                if (writeComplete) {
+                    String remoteAddress = getClientAddress(clientChannel);
+                    logger.info("Response sent to {}", remoteAddress);
+                    
+                    synchronized (key) {
+                        if (key.isValid()) {
+                            key.interestOps(SelectionKey.OP_READ);
+                            selector.wakeup();
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                logger.warn("Error writing to client {}: {}", getClientAddress(clientChannel), e.getMessage());
+                closeClient(clientChannel, key);
+            } finally {
+                // Ensure isWriting flag is reset even if there's an exception
+                synchronized (clientHandler) {
+                    clientHandler.isWriting = false;
+                }
+            }
+        });
+        
+        thread.setDaemon(true);
+        return thread;
     }
 
     public RequestProcessor getRequestProcessor() {

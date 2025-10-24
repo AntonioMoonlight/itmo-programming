@@ -154,6 +154,11 @@ public class ServerMain {
     private static void registerCommands(CommandManager commandManager, CollectionManager collectionManager,
                                        AuthenticationService authService) {
         
+        // Authentication commands
+        commandManager.register(new Login(authService));
+        commandManager.register(new Register(authService));
+        
+        // Regular commands
         commandManager.register(new Help(commandManager));
         commandManager.register(new History(commandManager));
         commandManager.register(new Show(collectionManager));

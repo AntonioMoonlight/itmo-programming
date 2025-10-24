@@ -1,6 +1,7 @@
 package server.command;
 
 import server.CollectionManager;
+import server.auth.AuthContext;
 import common.Response;
 import common.MusicBand;
 
@@ -23,7 +24,12 @@ public class RemoveLower extends Command {
             return new Response(false, "RemoveLower command requires MusicBand data");
         }
         
-        long removedCount = collectionManager.removeLower(musicBand);
+        String currentUser = AuthContext.getCurrentUser();
+        if (currentUser == null) {
+            return new Response(false, "Authentication required");
+        }
+        
+        long removedCount = collectionManager.removeLower(musicBand, currentUser);
         return new Response(true, "Removed " + removedCount + " elements lower than the specified one.");
     }
 
