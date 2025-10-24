@@ -15,6 +15,7 @@ import java.nio.channels.*;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Handles client connections and processes requests in a multi-thread
@@ -37,6 +38,7 @@ public class Server {
     private ExecutorService readThreadPool;
 
     private final Map<SocketChannel, ClientHandler> clients = new HashMap<>();
+    private final Set<SocketChannel> readingChannels = Collections.synchronizedSet(new HashSet<>());
 
     public Server(int port, CommandManager commandManager, CollectionManager collectionManager, AuthenticationService authService) {
         this.port = port;
@@ -127,12 +129,24 @@ public class Server {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
         
+        // Check if channel is still valid before submitting to thread pool
+        if (!key.isValid() || !clientChannel.isOpen()) {
+            return;
+        }
+        
+        // Prevent multiple read operations on the same channel
+        if (!readingChannels.add(clientChannel)) {
+            return; // Already being read by another thread
+        }
+        
         readThreadPool.submit(() -> {
             try {
+                if (!key.isValid() || !clientChannel.isOpen()) {
+                    return;
+                }
+                
                 Request request = clientHandler.readRequest();
-                if (request != null && !clientHandler.processingRequest) {
-                    clientHandler.processingRequest = true;
-                    
+                if (request != null) {
                     String clientAddress = getClientAddress(clientChannel);
                     logger.info("Received request: {} from {}", request.getCommandName(), clientAddress);
                     
@@ -148,11 +162,14 @@ public class Server {
                 Response errorResponse = new Response(false, "Invalid request format");
                 clientHandler.queueResponse(errorResponse);
                 synchronized (key) {
-                    if (clientHandler.writePending && key.isValid()) {
+                    if (clientHandler.hasResponsePending() && key.isValid()) {
                         key.interestOps(SelectionKey.OP_WRITE);
                         selector.wakeup();
                     }
                 }
+            } finally {
+                // Always remove from reading set when done
+                readingChannels.remove(clientChannel);
             }
         });
     }
@@ -160,10 +177,6 @@ public class Server {
     private void handleWrite(SelectionKey key) {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientHandler clientHandler = (ClientHandler) key.attachment();
-        
-        if (!clientHandler.canStartWriting()) {
-            return;
-        }
         
         Thread writeThread = createResponseSendingThread(clientHandler, clientChannel, key);
         writeThread.start();
@@ -180,17 +193,24 @@ public class Server {
         }
     }
 
-    private void closeClient(SocketChannel clientChannel, SelectionKey key) {
+    private synchronized void closeClient(SocketChannel clientChannel, SelectionKey key) {
+        // Check if already closed
+        if (!clients.containsKey(clientChannel)) {
+            return; // Already closed by another thread
+        }
+        
         try {
             String remoteAddress = "unknown";
             try {
                 remoteAddress = clientChannel.getRemoteAddress().toString();
             } catch (IOException e) {
+                // Channel already closed, that's fine
             }
             
             logger.info("Closing connection to client: {}", remoteAddress);
             
             clients.remove(clientChannel);
+            readingChannels.remove(clientChannel);
             key.cancel();
             
             if (clientChannel.isOpen()) {
@@ -242,20 +262,19 @@ public class Server {
      */
     private static class ClientHandler {
         private final SocketChannel channel;
-        private final ByteBuffer readBuffer = ByteBuffer.allocate(BUFFER_SIZE);
+        private final ByteBuffer readBuffer = ByteBuffer.allocate(BUFFER_SIZE);  
         private final ByteBuffer writeBuffer = ByteBuffer.allocate(BUFFER_SIZE);
         private byte[] pendingData = null;
         private int expectedLength = -1;
         private Response queuedResponse = null;
-        private volatile boolean processingRequest = false;
-        private volatile boolean writePending = false;
-        private volatile boolean isWriting = false;
+        private boolean isProcessing = false;
+        private boolean isWriting = false;
 
         public ClientHandler(SocketChannel channel) {
             this.channel = channel;
         }
 
-        public Request readRequest() throws IOException, ClassNotFoundException {
+        public synchronized Request readRequest() throws IOException, ClassNotFoundException {
             int bytesRead = channel.read(readBuffer);
             if (bytesRead == -1) {
                 throw new IOException("Client disconnected");
@@ -294,22 +313,57 @@ public class Server {
             return null;
         }
 
+        /**
+         * Queue a response for sending
+         */
         public synchronized void queueResponse(Response response) {
-            if (this.queuedResponse == null && !writePending) {
+            if (this.queuedResponse == null) {
                 this.queuedResponse = response;
-                writePending = true;
+                notifyAll();
             }
         }
         
         /**
-         * Atomically check if we can start writing and mark as writing in progress
+         * Try to start processing a request. Blocks if already processing.
          */
-        public synchronized boolean canStartWriting() {
-            if (writePending && queuedResponse != null && !isWriting) {
-                isWriting = true; // Mark as writing to prevent multiple threads
-                return true;
+        public synchronized void startProcessing() throws InterruptedException {
+            while (isProcessing) {
+                wait(); // Wait until processing is finished
             }
-            return false;
+            isProcessing = true;
+        }
+        
+        /**
+         * Try to start writing a response. Blocks if no response available or already writing.
+         */
+        public synchronized void startWriting() throws InterruptedException {
+            while (queuedResponse == null || isWriting) {
+                wait();
+            }
+            isWriting = true;
+        }
+        
+        /**
+         * Finish processing and notify waiting threads
+         */
+        public synchronized void finishProcessing() {
+            isProcessing = false;
+            notifyAll();
+        }
+        
+        /**
+         * Finish writing and notify waiting threads
+         */
+        public synchronized void finishWriting() {
+            isWriting = false;
+            notifyAll();
+        }
+        
+        /**
+         * Check if there's a response ready to be written
+         */
+        public synchronized boolean hasResponsePending() {
+            return queuedResponse != null;
         }
         
         public synchronized boolean writeResponse() throws IOException {
@@ -338,8 +392,6 @@ public class Server {
             if (!writeBuffer.hasRemaining()) {
                 writeBuffer.clear();
                 queuedResponse = null;
-                writePending = false;
-                isWriting = false; // Reset writing flag
                 return true;
             }
             
@@ -353,17 +405,22 @@ public class Server {
     private Thread createRequestProcessingThread(Request request, ClientHandler clientHandler, SelectionKey key) {
         Thread thread = new Thread(() -> {
             try {
+                clientHandler.startProcessing(); // Wait for processing rights
+                
                 Response response = requestProcessor.processRequest(request);
                 clientHandler.queueResponse(response);
                 
                 synchronized (key) {
-                    if (clientHandler.writePending && key.isValid()) {
+                    if (clientHandler.hasResponsePending() && key.isValid()) {
                         key.interestOps(SelectionKey.OP_WRITE);
                         selector.wakeup();
                     }
                 }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logger.warn("Request processing interrupted");
             } finally {
-                clientHandler.processingRequest = false;
+                clientHandler.finishProcessing();
             }
         });
         
@@ -377,6 +434,8 @@ public class Server {
     private Thread createResponseSendingThread(ClientHandler clientHandler, SocketChannel clientChannel, SelectionKey key) {
         Thread thread = new Thread(() -> {
             try {
+                clientHandler.startWriting();
+                
                 boolean writeComplete = clientHandler.writeResponse();
                 if (writeComplete) {
                     String remoteAddress = getClientAddress(clientChannel);
@@ -389,14 +448,14 @@ public class Server {
                         }
                     }
                 }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logger.warn("Response sending interrupted");
             } catch (IOException e) {
                 logger.warn("Error writing to client {}: {}", getClientAddress(clientChannel), e.getMessage());
                 closeClient(clientChannel, key);
             } finally {
-                // Ensure isWriting flag is reset even if there's an exception
-                synchronized (clientHandler) {
-                    clientHandler.isWriting = false;
-                }
+                clientHandler.finishWriting();
             }
         });
         
